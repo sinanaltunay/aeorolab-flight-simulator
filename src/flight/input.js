@@ -1,4 +1,4 @@
-// Player input (P1): keyboard (KeyboardEvent.code, layout independent, Mac friendly) + standard-mapping gamepad.
+// Player input (P1): keyboard (KeyboardEvent.code, layout independent, Mac friendly) and calibrated browser gamepads.
 //
 //   createInput(target = window) -> { state, update(dt), on(action, cb), bindings, setAircraft(spec), setThrottle(v) }
 //   state: { pitch, roll, yaw /* -1..1, + = nose up / roll right / yaw right */, throttle /* 0..1 lever; helicopter:
@@ -22,6 +22,8 @@
 // slider handles the AB detent and the reverse range itself) and the buttons call trigger(action). setTouchMode(true)
 // switches `bindings` (F1 help) to the touch controls. `kind` is the input device used last: 'kb' | 'pad' | 'touch'.
 // No DOM access beyond addEventListener on `target`: safe to construct in Node with target = null.
+// AeroLab modification: calibrated standard and raw HID mappings.
+import { analogButton, axisInput, gamepadProfile, loadGamepadProfile, profileKey } from './gamepad-profile.js';
 import { IS_MAC } from '../core/platform.js';
 import { CAMERA_ORDER, CAMERA_NAMES, CAMERA_KEY_MOD, cameraForDigit } from '../ui/camera-modes.js';   // direct camera keys
 
@@ -38,7 +40,6 @@ const AXIS_REVERSE_RATE = 10;
 const THROTTLE_RATE = 0.45;          // lever travel per second (fixed wing)
 const COLLECTIVE_RATE = 0.35;        // helicopter collective travel per second
 const BRAKE_RATE = 4, BRAKE_RELEASE = 8;
-const DEADZONE = 0.12;
 const LONG_PRESS = 0.4;              // s: holding the speedbrake key this long makes it momentary
 
 const AXES = {
@@ -62,14 +63,7 @@ const ACTION_KEYS = {
   Tab: 'menu',
 };
 
-// standard gamepad
-const GP = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, BACK: 8, START: 9, L3: 10, R3: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15, HOME: 16 };
-const GP_ACTIONS = {
-  [GP.B]: 'flapsDown', [GP.X]: 'flapsUp', [GP.Y]: 'camera', [GP.BACK]: 'reset', [GP.START]: 'pause',
-  [GP.L3]: 'reverser', [GP.R3]: 'view', [GP.UP]: 'gear', [GP.DOWN]: 'speedbrake', [GP.LEFT]: 'autopilot', [GP.RIGHT]: 'hud',
-  [GP.HOME]: 'help',
-};
-const GP_ACTION_LIST = Object.entries(GP_ACTIONS).map(([b, a]) => [Number(b), a]);
+const PAD_ACTIONS = ['flapsDown', 'flapsUp', 'camera', 'reset', 'pause', 'reverser', 'view', 'gear', 'speedbrake', 'autopilot', 'hud', 'help'];
 
 const DIGITS = {};
 for (let i = 0; i <= 9; i++) { DIGITS[`Digit${i}`] = i; DIGITS[`Numpad${i}`] = i; }
@@ -101,20 +95,14 @@ function rampAxis(value, target, dt, pressRate) {
   return Math.abs(d) <= step ? target : value + Math.sign(d) * step;
 }
 
-function deadzone(v) {
-  const a = Math.abs(v);
-  if (a < DEADZONE) return 0;
-  const x = (a - DEADZONE) / (1 - DEADZONE);
-  return Math.sign(v) * (0.35 * x + 0.65 * x * x * x); // expo: fine control near center
-}
-
 export function createInput(target = globalThis.window) {
   const down = new Set();
   const handlers = {};
   const state = { pitch: 0, roll: 0, yaw: 0, throttle: 0, brake: 0 };
   const kb = { pitch: 0, roll: 0, yaw: 0, brake: 0 };
   const gpPrev = [];
-  let gamepadConnected = false;
+  let currentPad = null, layout = null, profile = null;
+  let padEditing = false, syncButtons = false;
   let padSeen = false, padPollT = 0;   // a pad has been seen (per-frame polling) / seconds to the next probe
   let mode = 'airliner';            // 'airliner' | 'fighter' | 'helicopter'
   let detent = null;                // afterburner detent (fighters)
@@ -230,34 +218,47 @@ export function createInput(target = globalThis.window) {
     try { pads = nav && nav.getGamepads ? nav.getGamepads() : null; } catch { pads = null; }
     let pad = null;
     if (pads) for (const p of pads) if (p && p.connected) { pad = p; break; }
-    gamepadConnected = !!pad;
-    if (pad) padSeen = true;
-    if (!pad) { gpPrev.length = 0; return null; }
-    const ax = (i) => deadzone(pad.axes[i] || 0);
-    const btn = (i) => pad.buttons[i] || { pressed: false, value: 0 };
-    const pressed = (i) => btn(i).pressed;
-    const edge = (i) => pressed(i) && !gpPrev[i];
+    if (!pad) {
+      currentPad = null; gpPrev.length = 0; gpTriggerIdle = true;
+      return null;
+    }
+    padSeen = true;
+    if (!currentPad || pad.index !== layout.index || pad.id !== layout.id || pad.mapping !== layout.mapping ||
+        pad.axes.length !== layout.axes || pad.buttons.length !== layout.buttons) {
+      layout = { index: pad.index, id: pad.id, mapping: pad.mapping, axes: pad.axes.length, buttons: pad.buttons.length };
+      profile = loadGamepadProfile(pad);
+      gpPrev.length = 0;
+    }
+    currentPad = pad;
+    if (padEditing) return null;
+    if (syncButtons) {
+      for (let i = 0; i < pad.buttons.length; i++) gpPrev[i] = pad.buttons[i].pressed;
+      syncButtons = false;
+    }
+    const buttons = profile.buttons;
+    const pressed = action => !!pad.buttons[buttons[action]]?.pressed;
+    const pitch = axisInput(pad, profile.axes.pitch), roll = axisInput(pad, profile.axes.roll);
+    const yaw = axisInput(pad, profile.axes.yaw), throttleAxis = axisInput(pad, profile.axes.throttle);
 
-    // throttle: triggers (analog) and right stick Y; the AB detent needs the trigger released and pulled again
-    const rt = btn(GP.RT).value || 0, lt = btn(GP.LT).value || 0;
-    const thr = rt - lt - ax(3);
+    const rt = analogButton(pad, profile, 'throttleUp'), lt = analogButton(pad, profile, 'throttleDown');
+    const thr = rt - lt - throttleAxis;
     if (detent != null && Math.abs(state.throttle - detent) < 1e-6) {
       if (gpTriggerIdle && rt > 0.2) abArmed = true;
       if (gpTriggerIdle && lt > 0.2) milArmed = true;
     }
-    gpTriggerIdle = rt < 0.1 && lt < 0.1 && Math.abs(ax(3)) < 0.1;
+    gpTriggerIdle = rt < 0.1 && lt < 0.1 && Math.abs(throttleAxis) < 0.1;
     if (Math.abs(thr) > 0.05) moveLever(thr * (mode === 'helicopter' ? COLLECTIVE_RATE : THROTTLE_RATE) * 1.5 * dt);
 
-    for (const [b, action] of GP_ACTION_LIST) if (edge(b)) { fire(action); lastKind = 'pad'; }
+    for (const action of PAD_ACTIONS) if (pressed(action) && !gpPrev[buttons[action]]) { fire(action); lastKind = 'pad'; }
     const bs = pad.buttons;
     gpPrev.length = bs.length;
     for (let i = 0; i < bs.length; i++) gpPrev[i] = bs[i].pressed;
-    if (Math.abs(ax(0)) + Math.abs(ax(1)) + rt + lt > 0.3) lastKind = 'pad';
+    if (Math.abs(roll) + Math.abs(pitch) + Math.abs(yaw) + Math.abs(throttleAxis) + rt + lt > 0.3) lastKind = 'pad';
     return {
-      pitch: ax(1),                       // stick back (+) = nose up
-      roll: ax(0),
-      yaw: ax(2) + (pressed(GP.RB) ? 1 : 0) - (pressed(GP.LB) ? 1 : 0),
-      brake: btn(GP.A).value || (pressed(GP.A) ? 1 : 0),
+      pitch,                       // stick back (+) = nose up
+      roll,
+      yaw: yaw + Number(pressed('yawRight')) - Number(pressed('yawLeft')),
+      brake: analogButton(pad, profile, 'brake'),
     };
   }
 
@@ -396,8 +397,8 @@ export function createInput(target = globalThis.window) {
     add('M', 'Sesi kapat / aç');
     add('F1 / ?', 'Yardım');
     add('Tab', 'Ana menü');
-    add('Oyun kolu', `Sol çubuk: ${heli ? 'cyclic' : 'burun / yatış'} · Sağ çubuk: pedal / ${heli ? 'kolektif' : 'gaz'} · RT / LT: ${heli ? 'kolektif' : 'gaz'} · LB / RB: dümen`);
-    add('Oyun kolu', 'A: fren · B / X: flap · Y: kamera · D-pad ↑ takım, ↓ hava freni, ← otopilot, → HUD · L3: ters itki · R3: görünüm · Start: duraklat · Back: yeniden başla');
+    add('Standart oyun kolu', `Sol çubuk: ${heli ? 'cyclic' : 'burun / yatış'} · Sağ çubuk: pedal / ${heli ? 'kolektif' : 'gaz'} · RT / LT: ${heli ? 'kolektif' : 'gaz'} · LB / RB: dümen`);
+    add('Standart oyun kolu', 'A: fren · B / X: flap · Y: kamera · D-pad ↑ takım, ↓ hava freni, ← otopilot, → HUD · L3: ters itki · R3: görünüm · Start: duraklat · Back: yeniden başla');
   }
   buildBindings();
 
@@ -417,7 +418,16 @@ export function createInput(target = globalThis.window) {
     },
     /** Put the lever at v (0..1), e.g. to match the flight model after a reset. */
     setThrottle(v) { setLever(v); },
-    get gamepadConnected() { return gamepadConnected; },
+    get gamepadConnected() { return !!currentPad; },
+    get currentPad() { return currentPad; },
+    get padProfile() { return profile; },
+    setPadEditing(value) { padEditing = value; syncButtons = true; },
+    configurePad(pad, config) {
+      if (!currentPad || profileKey(pad) !== profileKey(currentPad)) return false;
+      profile = gamepadProfile(pad, config);
+      try { localStorage.setItem(profileKey(pad), JSON.stringify(profile)); return true; }
+      catch { return false; }   // the profile remains usable for this session
+    },
     get afterburnerDetent() { return detent; },
     /** Touch source (src/ui/touch.js): absolute axes −1..1 (brake 0..1), added to the keyboard / gamepad axes. */
     touch,

@@ -1,7 +1,8 @@
 // Main menu: cinematic Golden Gate dusk scene, aircraft cards, grouped spawn list, controls summary, "Uç".
 import { injectCSS, BASE_CSS } from './styles.js';
 import { el, clamp, rootUrl, storageGet, storageSet, keyChips } from './util.js';
-import { assetUrl } from '../core/assets.js';
+// AeroLab modification: keep planforms when optional renders are absent.
+import { assetUrl, loadBuildInfo } from '../core/assets.js';
 import { goldenGateSceneSVG, planformSVG, SCENE_VB } from './art.js';
 import { AIRCRAFT_INFO, CATEGORY_LABEL, AIRPORTS, AIRPORT_ORDER, MENU_CONTROLS } from './data.js';
 import { shared } from './shared.js';
@@ -65,8 +66,14 @@ const thumbCache = new Map();     // aircraft id → Promise<string|null> (resol
 export function loadThumbnail(id) {
   if (typeof shared.thumbOverride === 'function') return Promise.resolve(shared.thumbOverride(id));   // dev preview hook
   if (!thumbCache.has(id)) {
-    const p = import(new URL(`../aircraft/${id}/model.js`, import.meta.url).href)
-      .then((m) => (m && m.model && m.model.thumbnail ? assetUrl(rootUrl(m.model.thumbnail)) : null))   // §9: ?v=<hash>
+    const p = loadBuildInfo().then(async build => {
+      if (Array.isArray(build?.thumbnails)) {
+        return build.thumbnails.includes(id) ? assetUrl(rootUrl(`renders/aircraft/${id}/thumb.jpg`)) : null;
+      }
+      // Legacy/custom servers and the on-demand server still resolve the aircraft's own URL.
+      const { model } = await import(new URL(`../aircraft/${id}/model.js`, import.meta.url).href);
+      return model.thumbnail ? assetUrl(rootUrl(model.thumbnail)) : null;
+    })
       .then((url) => (url ? new Promise((res) => {
         const img = new Image();
         img.onload = () => res(img.naturalWidth > 8 ? url : null);

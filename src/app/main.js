@@ -1,3 +1,6 @@
+// AeroLab modification: opt-in diagnostics for visible flight frames.
+import { registerControllerSettings } from '../ui/controller-settings.js';
+import { createPerformanceOverlay } from '../ui/performance-overlay.js';
 // Lead-owned entry point of the San Francisco game.
 import * as THREE from 'three';
 import { createAssetLoader, loadAssetVersions, loadBuildInfo, isNetworkError, retryDelay } from '../core/assets.js';
@@ -112,6 +115,7 @@ let gpu = null;
 loader.gltf.register(() => gpu.plugin());
 if (quality.deviceClass === 'phone' || quality.deviceClass === 'tablet') loader.draco.setWorkerLimit(2);   // fewer Draco WASM heaps on mobile
 const input = createInput(window);
+registerControllerSettings(input);
 const audio = createAudioSystem({ camera });
 const hud = createHUD(hudRoot, null);
 // onboarding hook (src/ui/tutorial.js): first-flight tutorial / key card / hints; "Eğitimi yeniden başlat" resets the flight
@@ -808,6 +812,10 @@ function paceShadows(now) {
   if (still && now - shadowAt > 2000) { sm.needsUpdate = true; shadowAt = now; }
   if (!still) shadowAt = now;
 }
+const reportDraw = params.get('diagnostics') === '1'
+  ? createPerformanceOverlay(renderer, gpu.meter, () => quality)
+  : null;
+
 function frame(ts) {
   requestAnimationFrame(frame);
   timer.update(ts);
@@ -834,7 +842,12 @@ function frame(ts) {
     if (state.readyAt) paceShadows(t0);
     const env = state.world && state.world.environment;
     if (env && env.beforeRender) env.beforeRender();   // shadow cascades drawn this frame (environment-shadows.js)
-    try { renderer.render(scene, camera); gpu.renderOk(); } catch (e) { gpu.renderFailed(e); }
+    let rendered = true;
+    try {
+      renderer.render(scene, camera);
+      gpu.renderOk();
+    } catch (e) { rendered = false; gpu.renderFailed(e); }
+    if (rendered && reportDraw && state.readyAt && !document.hidden && !state.halted) reportDraw(ts);
     renderCount++;
     pacer.drawn(ts, mode, t0 - state.readyAt > 8000);   // (the first seconds of a flight stream and compile: not judged)
     if (mode === 'flight') {   // dynamic resolution judges flight frames only (other modes draw slower on purpose)
