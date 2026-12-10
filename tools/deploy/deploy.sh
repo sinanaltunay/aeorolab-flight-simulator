@@ -26,12 +26,17 @@ case "$TARGET" in
     if [ "$YES" != "--yes" ]; then read -r -p "$HOST CANLI yayına çıkılsın mı? Onaylamak için 'evet' yaz: " a; [ "$a" = "evet" ] || { echo "İptal."; exit 1; }; fi ;;
   *) echo "Kullanım: tools/deploy/deploy.sh staging | production [--yes] | --check-config"; exit 2 ;;
 esac
-node tools/make_gallery.mjs >/dev/null
+# AeroLab: generate and publish the optional gallery only when the local render collection is installed.
+gallery=()
+if [[ -d renders ]]; then
+  node tools/make_gallery.mjs >/dev/null
+  gallery=(--gallery)
+fi
 # KTX2 textures (tools/assets): a GLB re-exported from Blender must be converted before it ships (phones would get a stale
 # .phone.glb, desktops an uncompressed texture); the check covers the aircraft and every map's airports / landmarks
 # (assets/sf, assets/ist: tools/assets/lib/policy.mjs FAMILIES). One-time setup on a new machine: node tools/assets/setup.mjs
 node tools/assets/textures.mjs --check || { echo "Önce: node tools/assets/textures.mjs (KTX2 dönüşümü güncel değil)"; exit 1; }
-DEPLOY_TARGET="$TARGET" node tools/deploy/build_dist.mjs --gallery
+DEPLOY_TARGET="$TARGET" node tools/deploy/build_dist.mjs "${gallery[@]}"
 # node_modules/: only three's Draco/Basis decoders are files now (three itself is in the JS bundle). The unbundled modules of
 # the pre-bundle site (three/build, the rest of three/examples/jsm) stay for pages opened before; prune_js.mjs removes them.
 aws s3 sync dist/node_modules $BUCKET/node_modules --delete --only-show-errors --cache-control "public, max-age=604800" \
@@ -56,7 +61,10 @@ aws s3 sync dist/assets $BUCKET/assets --delete --only-show-errors --exclude "ve
 # files), then the same background revalidation; re-set on every deploy with their JSON content type
 JSON_CC="public, max-age=300, stale-while-revalidate=2592000"
 aws s3 cp $BUCKET/assets $BUCKET/assets --recursive --exclude "*" --include "*.json" --exclude "versions.json" --metadata-directive REPLACE --cache-control "$JSON_CC" --content-type "application/json" --only-show-errors
-aws s3 sync dist/renders $BUCKET/renders --delete --only-show-errors --cache-control "$ASSET_CC"
+# AeroLab: some builds use only the built-in aircraft artwork.
+if [ -d dist/renders ]; then
+  aws s3 sync dist/renders $BUCKET/renders --delete --only-show-errors --cache-control "$ASSET_CC"
+fi
 # The sync uploads changed files only: the files it skips keep the Cache-Control they were uploaded with. When the policy
 # above changes (its text is kept in the bucket, assets/.cache-policy), every other asset / render object is copied onto
 # itself once with the new header, per file type with the content type it already has (a copy that replaces metadata

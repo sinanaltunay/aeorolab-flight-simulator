@@ -3,6 +3,8 @@
 // Files are hard-linked (no extra disk space). The JavaScript is bundled (tools/build/bundle.mjs: minified, code-split,
 // content-hashed chunks in dist/js/, pages rewritten with modulepreload); development keeps serving src/ unbundled.
 // Usage: node tools/deploy/build_dist.mjs [--gallery] [--out <dir>]   (--out: build elsewhere than dist/, e.g. a scratch dir)
+// AeroLab modification: package release-only installs and their licenses.
+import { aircraftThumbnails } from '../assets/thumbnails.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -70,8 +72,13 @@ addTree('node_modules/three/examples/jsm/libs/draco');
 addTree('node_modules/three/examples/jsm/libs/basis');
 // game assets
 addTree('assets');
+// Keep the release notices and corresponding FlightGear sources accessible in the static artifact.
+for (const rel of ['LICENSE', 'NOTICE', 'ASSETS-LICENSE.md', 'data/README.md']) addFile(rel);
+addTree('assets/_pack', rel => path.basename(rel) !== 'installed.json');
+addTree('tools/audio/third_party/flightgear');
 // menu thumbnails (and optionally the render gallery)
-for (const id of fs.readdirSync(path.join(root, 'renders/aircraft'))) addFile(`renders/aircraft/${id}/thumb.jpg`);
+const thumbnails = aircraftThumbnails(root);
+for (const id of thumbnails) addFile(`renders/aircraft/${id}/thumb.jpg`);
 if (withGallery) {
   addFile('galeri.html');
   addFile('renders/manifest.json');
@@ -189,6 +196,7 @@ const versions = {};
   const stamp = {
     version: git('describe --tags --always --dirty'), commit: git('rev-parse --short HEAD'), branch: git('branch --show-current'),
     builtAt: new Date().toISOString(), target: process.env.DEPLOY_TARGET || 'local',
+    thumbnails,
     versions: VERSIONS_REL,   // tells the game to load the asset version map (dev servers have none: no 404 probe)
   };
   fs.writeFileSync(path.join(dist, 'build.json'), JSON.stringify(stamp));

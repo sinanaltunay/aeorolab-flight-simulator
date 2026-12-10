@@ -166,6 +166,9 @@ A production build of the code: `node tools/deploy/build_dist.mjs` writes `dist/
 `node tools/serve.mjs --root dist`. The maintainer's deploy scripts (`tools/deploy/deploy.sh`) read their
 infrastructure ids from a local config file: see `tools/deploy/deploy.env.example`.
 
+For the AeroLab release-pack build and Istanbul qualification, see the [foundation report](docs/AEROLAB_FOUNDATION.md).
+The [Apple M1 and Logitech F710 checklist](docs/AEROLAB_HARDWARE_CHECKLIST.md) includes calibration and physical test steps.
+
 ## Tests and CI
 
 The tests are plain Node scripts without a framework. Each prints a PASS / FAIL table and exits with 1 on a failure:

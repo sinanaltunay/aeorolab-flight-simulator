@@ -13,6 +13,8 @@
 //                        flight, no prefetching or mirroring. Upstream URLs carry the file's ?v=<directory hash> from the
 //                        site's assets/versions.json (or the request's own ?v=), so a changed file is fetched again
 //                        once and the CDN answers from the same cached objects the players get.
+// AeroLab modification: advertise installed menu renders on the local server.
+import { aircraftThumbnails } from './assets/thumbnails.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -178,7 +180,9 @@ http.createServer(async (req, res) => {
     if (urlPath === '/_e') { console.log(`[beacon] ${url.search}`); res.writeHead(204, { 'Cache-Control': 'no-store' }).end(); return; }
     // the publish build writes build.json into dist/; the repo root answers with a local stamp instead of a console-visible 404
     if (urlPath === '/build.json' && !fs.existsSync(file)) {
-      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end('{"version":"dev","target":"local"}');
+      const stamp = { version: 'dev', target: 'local' };
+      if (!remoteBase) stamp.thumbnails = aircraftThumbnails(root);
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(stamp));
       return;
     }
     if (!fs.existsSync(file) && remoteBase && REMOTE_PATH.test(urlPath)) {
