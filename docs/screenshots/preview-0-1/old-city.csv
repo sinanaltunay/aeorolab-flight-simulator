@@ -1,0 +1,121 @@
+order,preset,interval,ms,calls,triangles
+"Overlapping QA, original first",original,1,1008.5,230,385566
+"Overlapping QA, original first",original,2,805.6,226,385558
+"Overlapping QA, original first",original,3,875.7,234,419355
+"Overlapping QA, original first",original,4,990.9,234,419355
+"Overlapping QA, original first",original,5,669.3,235,419357
+"Overlapping QA, original first",original,6,1080.2,235,419357
+"Overlapping QA, original first",original,7,1057.5,234,419355
+"Overlapping QA, original first",original,8,1691,234,419355
+"Overlapping QA, original first",original,9,42.1,234,419355
+"Overlapping QA, original first",original,10,1384.1,234,419355
+"Overlapping QA, original first",original,11,1001.6,235,419357
+"Overlapping QA, original first",original,12,817.4,235,419357
+"Overlapping QA, original first",original,13,1769.1,234,419355
+"Overlapping QA, original first",original,14,944.5,234,419355
+"Overlapping QA, original first",original,15,1381.2,235,419357
+"Overlapping QA, original first",original,16,794.8,235,419357
+"Overlapping QA, original first",original,17,835.8,235,419357
+"Overlapping QA, original first",original,18,777.6,234,419355
+"Overlapping QA, original first",original,19,679.9,234,419355
+"Overlapping QA, original first",original,20,1104.6,234,419355
+"Overlapping QA, original first",sunset,1,775.7,228,401323
+"Overlapping QA, original first",sunset,2,684.9,234,419355
+"Overlapping QA, original first",sunset,3,776,234,419355
+"Overlapping QA, original first",sunset,4,751.3,235,419357
+"Overlapping QA, original first",sunset,5,813.8,235,419357
+"Overlapping QA, original first",sunset,6,921.1,234,419355
+"Overlapping QA, original first",sunset,7,833.7,234,419355
+"Overlapping QA, original first",sunset,8,739,234,419355
+"Overlapping QA, original first",sunset,9,1175.4,238,419363
+"Overlapping QA, original first",sunset,10,903.7,238,419363
+"Overlapping QA, original first",sunset,11,1180.7,234,419355
+"Overlapping QA, original first",sunset,12,849.8,234,419355
+"Overlapping QA, original first",sunset,13,822.1,234,419355
+"Overlapping QA, original first",sunset,14,876.9,235,419357
+"Overlapping QA, original first",sunset,15,787.3,235,419357
+"Overlapping QA, original first",sunset,16,767.9,234,419355
+"Overlapping QA, original first",sunset,17,704.6,234,419355
+"Overlapping QA, original first",sunset,18,1002.1,234,419355
+"Overlapping QA, original first",sunset,19,1112.1,238,419363
+"Overlapping QA, original first",sunset,20,3295,238,419363
+"Isolated, original first",original,1,561.6,230,385566
+"Isolated, original first",original,2,645.3,226,385558
+"Isolated, original first",original,3,571.1,226,385558
+"Isolated, original first",original,4,569.1,234,419355
+"Isolated, original first",original,5,608.2,235,419357
+"Isolated, original first",original,6,546.5,235,419357
+"Isolated, original first",original,7,582,234,419355
+"Isolated, original first",original,8,588.3,234,419355
+"Isolated, original first",original,9,585,234,419355
+"Isolated, original first",original,10,546,238,419363
+"Isolated, original first",original,11,570.8,238,419363
+"Isolated, original first",original,12,610.5,234,419355
+"Isolated, original first",original,13,598.7,234,419355
+"Isolated, original first",original,14,592.6,234,419355
+"Isolated, original first",original,15,582.5,235,419357
+"Isolated, original first",original,16,590.2,235,419357
+"Isolated, original first",original,17,559.1,234,419355
+"Isolated, original first",original,18,594.2,234,419355
+"Isolated, original first",original,19,593.8,234,419355
+"Isolated, original first",original,20,604.5,238,419363
+"Isolated, original first",sunset,1,661.6,231,399561
+"Isolated, original first",sunset,2,679.5,227,399553
+"Isolated, original first",sunset,3,648.3,234,419355
+"Isolated, original first",sunset,4,576.8,234,419355
+"Isolated, original first",sunset,5,570.3,235,419357
+"Isolated, original first",sunset,6,592.2,235,419357
+"Isolated, original first",sunset,7,560.1,234,419355
+"Isolated, original first",sunset,8,598.5,234,419355
+"Isolated, original first",sunset,9,671.4,234,419355
+"Isolated, original first",sunset,10,600.7,235,419357
+"Isolated, original first",sunset,11,626.2,238,419363
+"Isolated, original first",sunset,12,604.4,234,419355
+"Isolated, original first",sunset,13,592.6,234,419355
+"Isolated, original first",sunset,14,591.5,234,419355
+"Isolated, original first",sunset,15,576.7,235,419357
+"Isolated, original first",sunset,16,602.2,235,419357
+"Isolated, original first",sunset,17,597.2,234,419355
+"Isolated, original first",sunset,18,580.4,234,419355
+"Isolated, original first",sunset,19,610.2,234,419355
+"Isolated, original first",sunset,20,627.4,235,419357
+"Isolated, sunset first",original,1,757.7,226,385558
+"Isolated, sunset first",original,2,587.4,226,385558
+"Isolated, sunset first",original,3,561.2,234,419355
+"Isolated, sunset first",original,4,607,235,419357
+"Isolated, sunset first",original,5,550.5,235,419357
+"Isolated, sunset first",original,6,584.4,234,419355
+"Isolated, sunset first",original,7,595.3,234,419355
+"Isolated, sunset first",original,8,637.8,234,419355
+"Isolated, sunset first",original,9,591.1,235,419357
+"Isolated, sunset first",original,10,591.6,238,419363
+"Isolated, sunset first",original,11,622,234,419355
+"Isolated, sunset first",original,12,625.7,234,419355
+"Isolated, sunset first",original,13,563.3,234,419355
+"Isolated, sunset first",original,14,561.7,235,419357
+"Isolated, sunset first",original,15,554.6,235,419357
+"Isolated, sunset first",original,16,576.6,234,419355
+"Isolated, sunset first",original,17,597,234,419355
+"Isolated, sunset first",original,18,606.4,234,419355
+"Isolated, sunset first",original,19,598.9,235,419357
+"Isolated, sunset first",original,20,1727.8,238,419363
+"Isolated, sunset first",sunset,1,668.4,228,401323
+"Isolated, sunset first",sunset,2,559.7,228,401323
+"Isolated, sunset first",sunset,3,558.2,234,419355
+"Isolated, sunset first",sunset,4,554.1,235,419357
+"Isolated, sunset first",sunset,5,573.1,235,419357
+"Isolated, sunset first",sunset,6,580.8,234,419355
+"Isolated, sunset first",sunset,7,590.1,234,419355
+"Isolated, sunset first",sunset,8,605.8,234,419355
+"Isolated, sunset first",sunset,9,608,238,419363
+"Isolated, sunset first",sunset,10,633.5,238,419363
+"Isolated, sunset first",sunset,11,582.9,234,419355
+"Isolated, sunset first",sunset,12,573.1,234,419355
+"Isolated, sunset first",sunset,13,578,234,419355
+"Isolated, sunset first",sunset,14,552.2,235,419357
+"Isolated, sunset first",sunset,15,571.4,235,419357
+"Isolated, sunset first",sunset,16,587.6,234,419355
+"Isolated, sunset first",sunset,17,551.1,234,419355
+"Isolated, sunset first",sunset,18,563.6,234,419355
+"Isolated, sunset first",sunset,19,555.3,238,419363
+"Isolated, sunset first",sunset,20,1799.6,238,419363
