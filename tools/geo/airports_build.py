@@ -1514,6 +1514,16 @@ def build_ltba():
 
 
 # ==================================================================== main
+def build_configured_runway_airport(airport):
+    """AeroLab: generic pavement preview, without OSM, buildings or custom models."""
+    ends = {end['ident']: {'disp': end.get('displaced', 0)}
+            for runway in airport['runways'] for end in runway['ends']}
+    ap = Airport(airport['icao'], {'ends': ends, 'leading_zero': True})
+    ap.build_runways()
+    ap.paved = ap.rw_union
+    return ap
+
+
 def main():
     default = ['ksfo', 'koak', 'kngz'] if REGION_ID == 'sf' else [a['icao'].lower() for a in RUNWAYS['airports']]
     which = [a.lower() for a in sys.argv[1:]] or default
@@ -1522,7 +1532,12 @@ def main():
     if os.path.exists(ex_path):
         excl = json.load(open(ex_path)).get('airports', {})
     for w in which:
-        if w == 'ksfo':
+        if REGION_ID not in ('sf', 'ist'):
+            airport = next((a for a in RUNWAYS['airports'] if a['icao'].lower() == w), None)
+            if not airport:
+                raise SystemExit(f'Unknown airport {w!r} for region {REGION_ID}')
+            ap = build_configured_runway_airport(airport)
+        elif w == 'ksfo':
             ap = build_ksfo()
         elif w == 'koak':
             ap = build_koak()

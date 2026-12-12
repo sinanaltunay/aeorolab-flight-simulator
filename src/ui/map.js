@@ -242,7 +242,7 @@ export function createNavMap({ hud, route }) {
   let base = null, baseName = '';                // { img, meta } baked bay map (maps hook: of the flight's map)
   const bakeOf = () => activeMap().mapImage || 'bay-map';
   function loadBase(name) { baseName = name; base = null; loadBayMap(name).then((m) => { if (baseName === name) { base = m; dirty = true; } }); }
-  loadBase(bakeOf());
+  // AeroLab: wait for the selected region before loading a map on first draw.
   const tiles = createDetailTiles();
   const trail = new Float32Array(TRAIL_CAP * 2);
   let trailHead = 0, trailCount = 0, trailT = 0;

@@ -17,7 +17,8 @@ export const shared = {
 let runwaysPromise = null;
 /** runways.json of the active map (src/maps/index.js), from the world if it has it, else fetched once from the repo. */
 export function loadRunways() {
-  if (shared.runways) return Promise.resolve(shared.runways);
+  // AeroLab: main.js supplies the selected map's data. Standalone previews still fetch on demand.
+  if (shared.runways || shared.managedRunways) return Promise.resolve(shared.runways);
   if (!runwaysPromise) {
     runwaysPromise = fetch(new URL(`../../${activeMap().data}runways.json`, import.meta.url))
       .then((r) => (r.ok ? r.json() : null))

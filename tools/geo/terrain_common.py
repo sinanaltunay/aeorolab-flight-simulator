@@ -53,6 +53,21 @@ elif REGION_ID == 'ist':
     EPS = {}                                  # 0.4 m everywhere (the 8 m level is the deepest)
     EPS_DEFAULT = 0.4
     DEM_SOURCE, IMAGERY_SOURCE = 'copernicus', 'sentinel2'
+elif REGION.get('status') in ('prototype', 'prepared'):
+    # AeroLab: bounded northern UTM regions compiled by world-builder.mjs. Align the
+    # core to L6 boundaries and leave an extra band of mid-detail tiles around it.
+    RAW = os.path.join(DATA_DIR, '_cache', 'raw')
+    CACHE = os.path.join(DATA_DIR, '_cache', 'terrain')
+    ROOT_MIN_X = ROOT_MIN_Z = -ROOT_SIZE / 2
+    bounds, settings = REGION['local'], REGION['terrain']
+    step = int(ROOT_SIZE / 64)
+    CORE = dict(x0=bounds['minX'] // step * step, x1=-(-bounds['maxX'] // step) * step,
+                z0=bounds['minZ'] // step * step, z1=-(-bounds['maxZ'] // step) * step)
+    MID = {k: v + (2 * step if k.endswith('1') else -2 * step) for k, v in CORE.items()}
+    MAX_CORE, MAX_MID, MAX_FAR = settings['heightLevel'], 7, 6
+    IMG_CORE, IMG_MID, IMG_FAR = settings['imageryLevel'], 5, 4
+    EPS, EPS_DEFAULT = {}, 0.4
+    DEM_SOURCE, IMAGERY_SOURCE = 'copernicus', 'sentinel2'
 else:
     raise SystemExit(f'terrain pipeline: no terrain configuration for GEO_REGION={REGION_ID!r} (terrain_common.py)')
 

@@ -1,0 +1,48 @@
+{
+  "magneticDeclination": 0,
+  "airports": [
+    {
+      "icao": "LTAC",
+      "code": "ESB",
+      "name": "Esenboğa",
+      "center": {
+        "x": -0.180404,
+        "z": -0.067598
+      },
+      "elevation": 951.8904,
+      "runways": [
+        {
+          "id": "03L/21R",
+          "width": 45.1104,
+          "length": 3385.449071,
+          "surface": "asphalt",
+          "elevation": 951.8904,
+          "center": {
+            "x": -0.180404,
+            "z": -0.067598
+          },
+          "ends": [
+            {
+              "ident": "03L",
+              "x": -1001.235469,
+              "z": 1364.925117,
+              "headingGeo": 36,
+              "elevation": 944.88,
+              "displaced": 349.9104,
+              "headingTrue": 36.255487
+            },
+            {
+              "ident": "21R",
+              "x": 1000.874661,
+              "z": -1365.060312,
+              "headingGeo": 216,
+              "elevation": 951.8904,
+              "displaced": 0,
+              "headingTrue": 216.255487
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

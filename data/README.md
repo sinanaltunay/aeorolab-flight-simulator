@@ -52,3 +52,12 @@ see [CONTRACTS-SF.md](../CONTRACTS-SF.md) and [CONTRACTS-IST.md](../CONTRACTS-IS
 
 **Not for navigation.** Runways, elevations and positions are simplified for a game. Do not use them for real-world
 navigation.
+
+## AeroLab World Builder addition
+
+The separate Ankara prototype in `data/ank/` uses the public-domain
+[OurAirports runway record 239304](https://github.com/davidmegginson/ourairports-data/blob/b025de815aa02d2f0e4de740fb469f73d130e5ce/runways.csv)
+([source licence](https://github.com/davidmegginson/ourairports-data/blob/b025de815aa02d2f0e4de740fb469f73d130e5ce/LICENSE)).
+AeroLab projected the endpoints into UTM, converted feet to metres and added synthetic spawn points.
+No OSM geometry, imagery or elevation model was incorporated in this preview. The terrain and markings
+are illustrative. The runway information is unverified for real-world navigation.

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AeroLab • Istanbul atmosphere comparison</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; background:#0b1420; color:#edf4fa; font:16px/1.5 system-ui,sans-serif }
+  main { width:min(1152px,94%); margin:4vh auto }
+  h1 { font-size:clamp(24px,4vw,38px); margin:4px 0 12px; letter-spacing:-.025em }
+  header { color:#86dacc; font:600 12px monospace; letter-spacing:.16em }
+  nav { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px }
+  button { background:#17283d; padding:9px 18px; color:inherit; border:0; border-radius:5px; font:inherit; cursor:pointer }
+  button[aria-pressed=true] { background:#9eebd8; color:#0b2331 }
+  figure { position:relative; margin:0; overflow:hidden; background:#152237; aspect-ratio:16/9; --split:50% }
+  img { display:block; position:absolute; width:100% }
+  #before { clip-path:inset(0 calc(100% - var(--split)) 0 0) }
+  figure::after { content:''; position:absolute; inset:0 auto 0 var(--split); border-left:2px solid white; pointer-events:none }
+  input { width:100%; accent-color:#9eebd8; margin:12px 0 6px; cursor:ew-resize }
+  label { display:flex; justify-content:space-between; font-size:14px }
+  p { margin:12px 0; color:#b6c8da }
+  small { color:#9cabbc }
+</style>
+<main>
+  <header>AEROLAB / RENDERING RESEARCH</header>
+  <h1>Istanbul from the A320neo</h1>
+  <nav aria-label="Atmosphere preset">
+    <button aria-pressed="true">Sunrise</button>
+    <button aria-pressed="false">Daylight</button>
+    <button aria-pressed="false">Sunset</button>
+  </nav>
+  <figure>
+    <img id="after" alt="">
+    <img id="before" alt="">
+  </figure>
+  <input id="split" type="range" min="0" max="100" value="50" aria-label="Percentage of original image visible">
+  <label for="split"><span>Foundation · a71d0bd</span><span id="preset"></span></label>
+  <p id="note" aria-live="polite"></p>
+  <small>Move the slider to compare identical camera poses. Each image is an original 1152 × 648 WebGL canvas capture.
+    Chromium · SwiftShader · Low · shadows off · simulation paused. Streaming, aircraft strobes and clouds can vary between runs.</small>
+</main>
+<script>
+  const views = {
+    Sunrise: ['bosphorus', 'Bosphorus · 7° elevation. Compare the two banks, glare over the water and the hills behind the bridge.'],
+    Daylight: ['bosphorus', 'Bosphorus · 42° elevation. Compare the fuselage highlights, rooftop contrast and shoreline detail.'],
+    Sunset: ['old-city', 'Old City · 5° elevation. Compare the water reflection and the distant skyline at the horizon.'],
+  };
+  const buttons = document.querySelectorAll('button');
+  function choose(button) {
+    const name = button.textContent;
+    const [view, note] = views[name];
+    const root = 'screenshots/atmosphere/' + view + '-';
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
+    document.querySelector('#before').src = root + 'original.jpg';
+    document.querySelector('#before').alt = view + ' in Foundation';
+    document.querySelector('#after').src = root + name.toLowerCase() + '.jpg';
+    document.querySelector('#after').alt = view + ' with ' + name;
+    document.querySelector('#preset').textContent = name;
+    document.querySelector('#note').textContent = note;
+  }
+  for (const button of buttons) button.onclick = () => choose(button);
+  document.querySelector('#split').oninput = event =>
+    document.querySelector('figure').style.setProperty('--split', event.target.value + '%');
+  choose(buttons[0]);
+</script>
+</html>

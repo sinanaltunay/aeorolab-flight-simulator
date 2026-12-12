@@ -16,6 +16,7 @@ export const BRIDGES = [
 const mapPromises = {};
 /** Promise<{ img: HTMLImageElement, meta: {minX,maxX,minZ,maxZ,width,height} } | null> of the active (or the given) map's bake. */
 export function loadBayMap(name = activeMap().mapImage || 'bay-map') {
+  if (typeof name === 'function') return name(); // AeroLab: region-supplied schematic
   let mapPromise = mapPromises[name];
   if (!mapPromise) {
     const IMG_URL = new URL(`./assets/${name}.jpg`, import.meta.url).href;
@@ -130,7 +131,7 @@ export function createSpawnMap({ spawns = [], onSelect = () => {}, map = null, r
     capT.textContent = s ? (s.name || s.id) : '';
   }
 
-  Promise.all([loadBayMap(other ? map.mapImage : undefined), other ? runways : loadRunways()]).then(([m, rw]) => {
+  Promise.all([loadBayMap(other ? map.mapImage : 'bay-map'), runways || loadRunways()]).then(([m, rw]) => {
     if (!m) { root.classList.add('gkm-map-none'); return; }
     meta = m.meta;
     imgEl.src = m.img.src;
