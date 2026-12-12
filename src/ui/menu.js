@@ -312,7 +312,7 @@ const CSS = `
 .gkm-sp-hdg { display: flex; align-items: center; gap: calc(5 * var(--u1)); font: 600 calc(11.5 * var(--u1)) var(--gk-mono); color: var(--gk-dim); }
 .gkm-sp-hdg i { display: block; width: calc(14 * var(--u1)); height: calc(14 * var(--u1)); border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25); position: relative; }
 .gkm-sp-hdg i::after { content: ""; position: absolute; left: 50%; top: 8%; width: 1.5px; height: 46%; margin-left: -.75px; background: var(--gk-orange-2); border-radius: 2px; }
-.gkm-maps { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; margin-bottom: max(8px, calc(12 * var(--u1))); border-radius: 12px; background: rgba(255, 255, 255, .06); }
+.gkm-maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 72px), 1fr)); gap: 4px; padding: 3px; margin-bottom: max(8px, calc(12 * var(--u1))); border-radius: 12px; background: rgba(255, 255, 255, .06); }
 .gkm-maps button { padding: max(6px, calc(7 * var(--u1))) 4px; border: 0; border-radius: 9px; background: none; cursor: pointer; color: var(--gk-dim) !important; font: 700 max(12px, calc(12.5 * var(--u1))) var(--gk-sans) !important; }
 .gkm-maps [aria-checked=true] { color: #ffe2d2 !important; background: rgba(255, 107, 61, .24); box-shadow: inset 0 0 0 1px rgba(255, 130, 80, .5); }
 .gkm-ctrl { padding: calc(10 * var(--u1)) calc(20 * var(--u1)) calc(2 * var(--u1)); border-top: 1px solid rgba(255, 255, 255, .07); }
@@ -486,7 +486,7 @@ export function createMenu(container, { aircraft = [], spawns = [], maps = null 
     const storeKey = () => (mapId === 'sf' ? STORE_KEY : `${STORE_KEY}.${mapId}`);
     const defSpawn = (a) => (a ? (mapId === 'sf' ? a.defaultSpawn : (mapInfo.defaultSpawns || {})[a.id]) : null);
     const stored = storageGet(storeKey()) || {};
-    let acIndex = Math.max(0, list.findIndex((a) => a.id === (stored.aircraftId || (storageGet(STORE_KEY) || {}).aircraftId)));
+    let acIndex = Math.max(0, list.findIndex((a) => a.id === (stored.aircraftId || mapInfo?.preferredAircraft || (storageGet(STORE_KEY) || {}).aircraftId)));
     let spawnManual, spawnId;
     function initSpawn(st) {
       spawnManual = !!st.spawnManual && spawns.some((s) => s.id === st.spawnId);
@@ -589,7 +589,7 @@ export function createMenu(container, { aircraft = [], spawns = [], maps = null 
     // side panel
     const side = el('aside', 'gkm-side', ui);
     const top = el('div', 'gkm-side-top', side);
-    const seg = maps && el('div', 'gkm-maps', top);   // San Francisco / İstanbul
+    const seg = maps && el('div', 'gkm-maps', top);   // AeroLab: one button per registered region
     if (seg) {
       seg.setAttribute('role', 'radiogroup');
       seg.setAttribute('aria-label', 'Harita');
@@ -844,6 +844,7 @@ export function createMenu(container, { aircraft = [], spawns = [], maps = null 
     function mountMissionsFor(id) {
       if (shared.missionsMenu && shared.missionsMenu.destroy) shared.missionsMenu.destroy();
       shared.missionsMenu = null;
+      if (mapInfo?.prototypeRegion) return; // AeroLab: free flight only
       import(new URL('./missions-menu.js', import.meta.url).href)
         .then(async (m) => {
           const runways = await mapRunways();

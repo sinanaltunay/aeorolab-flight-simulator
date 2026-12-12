@@ -15,6 +15,7 @@ import { createInput } from '../flight/input.js';
 import { createAudioSystem } from '../audio/index.js';
 import { createMenu, createLoadingScreen, createHUD, createCameraRig, createOnboarding } from '../ui/index.js';
 import { MAPS, pickMap, loadMap, useMap, mapHooks } from '../maps/index.js';   // maps: San Francisco, İstanbul
+import { shared } from '../ui/shared.js';
 import { BRIDGES } from '../ui/baymap.js';
 import { AIRPORTS, AIRPORT_ORDER, TIPS, TOUCH_TIPS } from '../ui/data.js';
 import { TOWERS } from '../ui/camera.js';
@@ -59,6 +60,7 @@ let quality = resolveQuality(isQuality(settings.quality) ? settings.quality : 'h
 if (params.get('blur') === '0' || (quality.deviceClass === 'phone' && params.get('blur') !== '1')) document.documentElement.classList.add('gk-noblur');
 // maps hook (src/maps/index.js): ?map=, a deep link's mission / spawn, a resumed flight, else the menu's last choice
 let mapId = pickMap(params, resume);
+shared.managedRunways = true; // AeroLab: avoid fetching SF runway data during UI construction
 setTelemetryMap(mapId);
 Object.assign(mapHooks, { BRIDGES, AIRPORTS, AIRPORT_ORDER, TIPS, TOUCH_TIPS, TOWERS, setNavData });   // tables a map module switches over
 
@@ -145,6 +147,7 @@ let missionMod = null, landing = null, landingP = null;
 // first playable frame; never in mission mode
 let ffc = null, ffcLoading = false;
 function loadChallenges() {
+  if (MAPS[mapId].prototypeRegion) return; // AeroLab: no prototype challenges
   if (ffc || ffcLoading || state.mission || state.halted || params.get('ffc') === '0') return;
   ffcLoading = true;
   const go = () => import('../missions/ff-runtime.js').then(async (m) => {
@@ -186,12 +189,13 @@ async function start() {
   const direct = AIRCRAFT.find((a) => a.id === params.get('aircraft'));   // ?aircraft=<id>&spawn=<id> skips the menu
   const resumed = resume && AIRCRAFT.some((a) => a.id === resume.aircraft) ? resume : null;   // robustness hook: same flight
   const missionReq = !resumed && params.get('mission') ? { id: params.get('mission'), daily: params.get('daily') } : null;   // missions hook: ?mission=<id>(&daily=YYYYMMDD)
-  if (missionReq) plan = await planMissionFor(missionReq, runways, mapId);
+  if (missionReq && !map.prototypeRegion) plan = await planMissionFor(missionReq, runways, mapId);
   if (resumed) choice = { aircraftId: resumed.aircraft, spawnId: spawns.some((s) => s.id === resumed.spawn) ? resumed.spawn : spawns[0].id };
   else if (plan) choice = { aircraftId: plan.aircraft, spawnId: plan.spawn.id, mission: missionReq };
   else if (direct) choice = { aircraftId: direct.id, spawnId: spawns.some((s) => s.id === params.get('spawn')) ? params.get('spawn') : (map.defaultSpawns && map.defaultSpawns[direct.id]) || direct.defaultSpawn };
   else choice = await createMenu(uiRoot, { aircraft: AIRCRAFT, spawns, maps: { id: mapId, list: Object.values(MAPS), load: (id) => loadMap(id, loader) } });
   if (choice.map && choice.map !== mapId) ({ runways, spawns, map } = await loadMap(mapId = choice.map, loader));   // the menu's map choice
+  shared.runways = runways;
   useMap(mapId);
   setTelemetryMap(mapId);
   if (!plan && choice.mission) {   // missions hook: "Görevler" in the menu — the mission picks the aircraft and the start

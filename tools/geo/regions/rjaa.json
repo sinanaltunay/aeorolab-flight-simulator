@@ -1,0 +1,30 @@
+{
+  "id": "rjaa",
+  "name": "Tokyo Narita",
+  "status": "template",
+  "origin": {
+    "lon": 140.38,
+    "lat": 35.77
+  },
+  "crs": "EPSG:32654",
+  "bboxLonLat": [
+    140.18,
+    35.61,
+    140.58,
+    35.93
+  ],
+  "terrain": {
+    "spacingMeters": 500,
+    "heightLevel": 8,
+    "imageryLevel": 6
+  },
+  "approachMeters": 8000,
+  "airports": [
+    {
+      "icao": "RJAA",
+      "code": "NRT",
+      "name": "Tokyo Narita",
+      "runways": []
+    }
+  ]
+}
