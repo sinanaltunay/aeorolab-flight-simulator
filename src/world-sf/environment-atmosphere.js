@@ -30,7 +30,7 @@ function density(h) {
 }
 
 /** Transmittance from altitude h (m) toward direction with elevation sine mu to the top of the atmosphere. */
-export function sunTransmittance(h, mu, steps = 64) {
+export function sunTransmittance(h, mu, steps = 64, haze) {
   const A = ATMO;
   const r = A.Rg + h;
   // ray-sphere distance to the top
@@ -38,13 +38,17 @@ export function sunTransmittance(h, mu, steps = 64) {
   const c = r * r - A.Rt * A.Rt;
   const t = -b + Math.sqrt(Math.max(0, b * b - c));
   const out = [0, 0, 0];
-  const dt = t / steps;
+  // AeroLab: use the LUT's haze and concentrate samples in dense air for low sun.
+  // The original, uniform quadrature remains in use when no preset is selected.
+  const step = t / steps;
   for (let i = 0; i < steps; i++) {
-    const s = (i + 0.5) * dt;
+    const dt = haze == null ? step : step * (2 * i + 1) / steps;
+    const s = haze == null ? (i + 0.5) * step : step * i * i / steps + 0.5 * dt;
     const px = s * Math.sqrt(Math.max(0, 1 - mu * mu));
     const py = r + s * mu;
     const hs = Math.hypot(px, py) - A.Rg;
     const d = density(hs);
+    if (haze != null) d.hz *= haze;
     for (let k = 0; k < 3; k++) out[k] += (A.betaR[k] * d.r + A.betaMe * d.m + A.betaHe * d.hz + A.betaO[k] * d.o) * dt;
   }
   return out.map((v) => Math.exp(-v));
@@ -81,7 +85,7 @@ float atmPhaseM(float mu) {
 // ---------------------------------------------------------------- sky-view LUT pass
 const LUT_W = 192, LUT_H = 128;
 
-export function createSkyLUT(renderer) {
+export function createSkyLUT(renderer, filter) {
   const target = new THREE.WebGLRenderTarget(LUT_W, LUT_H, {
     type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false,
     minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false,
@@ -90,13 +94,19 @@ export function createSkyLUT(renderer) {
   target.texture.colorSpace = THREE.LinearSRGBColorSpace;
   const mat = new THREE.RawShaderMaterial({
     glslVersion: THREE.GLSL3,
-    uniforms: { uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uCamH: { value: 100 }, uSunE: { value: ATMO.sunE }, uHaze: { value: 1 } },
+    defines: filter ? { AEROLAB_SKY: 1 } : {},
+    uniforms: {
+      uSolarFilter: { value: new THREE.Vector3(...(filter || [1, 1, 1])) },
+      uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uCamH: { value: 100 },
+      uSunE: { value: ATMO.sunE }, uHaze: { value: 1 },
+    },
     vertexShader: /* glsl */`
       in vec3 position; out vec2 vUv;
       void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
     fragmentShader: /* glsl */`
       precision highp float;
       in vec2 vUv; out vec4 outColor;
+      uniform vec3 uSolarFilter;
       uniform vec3 uSunDir; uniform float uCamH; uniform float uSunE; uniform float uHaze;
       ${atmoGLSL()}
       vec3 extinction(float h) {
@@ -113,8 +123,18 @@ export function createSkyLUT(renderer) {
         float t0, t1;
         if (sphere(p, s, ATM_RG, t0, t1) && t0 > 0.0) return vec3(0.0);
         sphere(p, s, ATM_RT, t0, t1);
-        float dt = t1 / 12.0; vec3 od = vec3(0.0);
+        vec3 od = vec3(0.0);
+        #ifdef AEROLAB_SKY
+        // Same twelve samples, quadratic boundaries instead of skipping the lowest air.
+        for (int i = 0; i < 12; i++) {
+          float a = float(i) / 12.0, b = float(i + 1) / 12.0;
+          vec3 q = p + s * (t1 * 0.5 * (a*a + b*b));
+          od += extinction(length(q) - ATM_RG) * (t1 * (b*b - a*a));
+        }
+        #else
+        float dt = t1 / 12.0;
         for (int i = 0; i < 12; i++) { vec3 q = p + s * ((float(i) + 0.5) * dt); od += extinction(length(q) - ATM_RG) * dt; }
+        #endif
         return exp(-od);
       }
       void main() {
@@ -165,6 +185,9 @@ export function createSkyLUT(renderer) {
           vec3 albedo = vec3(0.075, 0.085, 0.08);
           L += T * albedo / ATM_PI * (uSunE * Ts * max(dot(n, sun), 0.0) + uSunE * 0.18);
         }
+        #ifdef AEROLAB_SKY
+        L *= uSolarFilter; // linear in incident irradiance, including the PMREM sky
+        #endif
         outColor = vec4(L, 1.0);
       }`,
     depthTest: false, depthWrite: false,
@@ -209,7 +232,7 @@ vec3 sampleSkyLUT(sampler2D lut, vec3 dir, vec3 sunDir, float camH) {
  * linear HDR right before tone mapping. scene.fog is a THREE.Fog used as a parameter block: fog.near = marine haze
  * multiplier (1 = default), fog.far = animation time (s), fog.color = (camera-inside-fog-bank amount 0..1,
  * fog-bank top above the camera in km, unused).
- * @param {{sunDir: THREE.Vector3, sunColor: number[], ambient: number[]}} p
+ * @param {{sunDir: THREE.Vector3, sunColor: number[], ambient: number[], upperSun?: number[] | null}} p
  */
 export function patchAerialPerspective(p) {
   const S = p.sunDir, C = p.sunColor, Am = p.ambient;
@@ -281,7 +304,8 @@ export function patchAerialPerspective(p) {
     float mu = dot(dir, SF_SUN_DIR);
     vec3 sR = ATM_BR * odR;
     float sM = ATM_BMS * odM + ATM_BHS * odH;
-    vec3 inscat = (sR * atmPhaseR(mu) + sM * atmPhaseM(mu)) * SF_SUN_E + (sR + sM) * SF_AMB;
+    ${p.upperSun ? `vec3 airSun = mix(SF_SUN_E, ${v3(p.upperSun)}, 0.5 * smoothstep(1500.0, 24000.0, D));` : ''}
+    vec3 inscat = (sR * atmPhaseR(mu) + sM * atmPhaseM(mu)) * ${p.upperSun ? 'airSun' : 'SF_SUN_E'} + (sR + sM) * SF_AMB;
     vec3 T = exp(-tau);
     // inside the Golden Gate fog bank (fogColor.r = amount, fogColor.g = fog top above the camera in km)
     if (fogColor.r > 0.001) {
