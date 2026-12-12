@@ -1,0 +1,1064 @@
+{
+  "bosphorus-daylight": {
+    "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "quality": "low",
+    "pose": [
+      1881.026603506965,
+      310.5278407695122,
+      261.37795728781214,
+      0.009949275029232731,
+      -0.4257535509223531,
+      0.004681773452713897,
+      0.9047723508157937
+    ],
+    "aircraft": "a320neo",
+    "paused": true,
+    "spawn": "IST-AIR-BOGAZ",
+    "sun": [
+      -0.4262503606900439,
+      0.6691306063588582,
+      0.6087486029925935
+    ],
+    "color": [
+      3.2592820777575153,
+      2.7644458843039574,
+      2.178614306573048
+    ],
+    "exposure": 1.08,
+    "haze": 0.65,
+    "terrain": {
+      "selected": 55,
+      "loaded": 73,
+      "textures": 30,
+      "inflight": 0,
+      "pending": 0,
+      "pinned": 19,
+      "pinSeconds": 6.7
+    },
+    "diagnostics": "FPS 1.3 · Ort. 1.3\nSon kare aralığı 766.5 ms\nÇizim çağrısı 209 · Üçgen 463498\nDüşük · 1152×648 · DPR 1.00\nGölge kapalı · Arazi hata çarpanı 3.5\nWebGL tahmini 345 MiB · Dokular 311 MiB\nJS yığını 157 MiB",
+    "frames": [
+      {
+        "ms": 710.1,
+        "calls": 204,
+        "triangles": 426452
+      },
+      {
+        "ms": 838.5,
+        "calls": 200,
+        "triangles": 426444
+      },
+      {
+        "ms": 752.2,
+        "calls": 200,
+        "triangles": 426444
+      },
+      {
+        "ms": 777,
+        "calls": 207,
+        "triangles": 463163
+      },
+      {
+        "ms": 789.2,
+        "calls": 208,
+        "triangles": 463165
+      },
+      {
+        "ms": 728,
+        "calls": 208,
+        "triangles": 463165
+      },
+      {
+        "ms": 785.1,
+        "calls": 207,
+        "triangles": 463163
+      },
+      {
+        "ms": 759.5,
+        "calls": 207,
+        "triangles": 463163
+      },
+      {
+        "ms": 824.2,
+        "calls": 209,
+        "triangles": 463498
+      },
+      {
+        "ms": 781.3,
+        "calls": 210,
+        "triangles": 463500
+      },
+      {
+        "ms": 843.2,
+        "calls": 213,
+        "triangles": 463506
+      },
+      {
+        "ms": 800.2,
+        "calls": 209,
+        "triangles": 463498
+      },
+      {
+        "ms": 785.2,
+        "calls": 209,
+        "triangles": 463498
+      },
+      {
+        "ms": 767.4,
+        "calls": 209,
+        "triangles": 463498
+      },
+      {
+        "ms": 814.8,
+        "calls": 210,
+        "triangles": 463500
+      },
+      {
+        "ms": 757.4,
+        "calls": 210,
+        "triangles": 463500
+      },
+      {
+        "ms": 774.8,
+        "calls": 209,
+        "triangles": 463498
+      },
+      {
+        "ms": 793.3,
+        "calls": 209,
+        "triangles": 463498
+      },
+      {
+        "ms": 715.4,
+        "calls": 209,
+        "triangles": 463498
+      },
+      {
+        "ms": 771.3,
+        "calls": 210,
+        "triangles": 463500
+      }
+    ],
+    "query": "?map=ist&aircraft=a320neo&spawn=IST-AIR-BOGAZ&quality=low&pr=1&diagnostics=1&telemetry=0&pace=0&swnotice=0&ffc=0&atmosphere=daylight",
+    "errors": [],
+    "aborted": []
+  },
+  "bosphorus-original": {
+    "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "quality": "low",
+    "pose": [
+      1881.026603506965,
+      310.5278407695122,
+      261.37795728781214,
+      0.009949275029232731,
+      -0.4257535509223531,
+      0.004681773452713897,
+      0.9047723508157937
+    ],
+    "aircraft": "a320neo",
+    "paused": true,
+    "spawn": "IST-AIR-BOGAZ",
+    "sun": [
+      -0.9076733711903687,
+      0.3420201433256687,
+      0.24321034680169384
+    ],
+    "color": [
+      2.7786692631949745,
+      2.2046689948535514,
+      1.5165192455197536
+    ],
+    "exposure": 1.05,
+    "haze": 0.85,
+    "terrain": {
+      "selected": 55,
+      "loaded": 73,
+      "textures": 30,
+      "inflight": 0,
+      "pending": 0,
+      "pinned": 19,
+      "pinSeconds": 5.8
+    },
+    "diagnostics": "FPS 1.3 · Ort. 1.2\nSon kare aralığı 766.7 ms\nÇizim çağrısı 213 · Üçgen 463506\nDüşük · 1152×648 · DPR 1.00\nGölge kapalı · Arazi hata çarpanı 3.5\nWebGL tahmini 345 MiB · Dokular 311 MiB\nJS yığını 189 MiB",
+    "frames": [
+      {
+        "ms": 819.7,
+        "calls": 205,
+        "triangles": 462969
+      },
+      {
+        "ms": 886.2,
+        "calls": 205,
+        "triangles": 462969
+      },
+      {
+        "ms": 711.6,
+        "calls": 206,
+        "triangles": 462971
+      },
+      {
+        "ms": 802.3,
+        "calls": 206,
+        "triangles": 462971
+      },
+      {
+        "ms": 762.8,
+        "calls": 206,
+        "triangles": 462971
+      },
+      {
+        "ms": 765.9,
+        "calls": 209,
+        "triangles": 463498
+      },
+      {
+        "ms": 749,
+        "calls": 209,
+        "triangles": 463498
+      },
+      {
+        "ms": 731.8,
+        "calls": 213,
+        "triangles": 463506
+      },
+      {
+        "ms": 762.6,
+        "calls": 210,
+        "triangles": 463500
+      },
+      {
+        "ms": 736.1,
+        "calls": 210,
+        "triangles": 463500
+      },
+      {
+        "ms": 790.3,
+        "calls": 209,
+        "triangles": 463498
+      },
+      {
+        "ms": 776.9,
+        "calls": 209,
+        "triangles": 463498
+      },
+      {
+        "ms": 727.5,
+        "calls": 210,
+        "triangles": 463500
+      },
+      {
+        "ms": 783.3,
+        "calls": 210,
+        "triangles": 463500
+      },
+      {
+        "ms": 737.7,
+        "calls": 210,
+        "triangles": 463500
+      },
+      {
+        "ms": 856.9,
+        "calls": 209,
+        "triangles": 463498
+      },
+      {
+        "ms": 749,
+        "calls": 209,
+        "triangles": 463498
+      },
+      {
+        "ms": 773.2,
+        "calls": 213,
+        "triangles": 463506
+      },
+      {
+        "ms": 2300.6,
+        "calls": 210,
+        "triangles": 463500
+      },
+      {
+        "ms": 7.2,
+        "calls": 210,
+        "triangles": 463500
+      }
+    ],
+    "query": "?map=ist&aircraft=a320neo&spawn=IST-AIR-BOGAZ&quality=low&pr=1&diagnostics=1&telemetry=0&pace=0&swnotice=0&ffc=0",
+    "errors": [],
+    "aborted": [
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/landmarks/bogazici_lod3.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/landmarks/bogazici_lod2.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/landmarks/fsm_lod3.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/landmarks/yss_lod3.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/landmarks/galata_bridge_lod2.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/aircraft/a320neo/a320neo_lod.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/airports/ltfj_buildings.glb"
+    ]
+  },
+  "bosphorus-sunrise": {
+    "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "quality": "low",
+    "pose": [
+      1881.026603506965,
+      310.5278407695122,
+      261.37795728781214,
+      0.009949275029232731,
+      -0.4257535509223531,
+      0.004681773452713897,
+      0.9047723508157937
+    ],
+    "aircraft": "a320neo",
+    "paused": true,
+    "spawn": "IST-AIR-BOGAZ",
+    "sun": [
+      0.9202727667142322,
+      0.1218693434051475,
+      -0.37181433267442887
+    ],
+    "color": [
+      2.3764707488887846,
+      1.1520048839809944,
+      0.35890968610035856
+    ],
+    "exposure": 1.24,
+    "haze": 1.15,
+    "terrain": {
+      "selected": 55,
+      "loaded": 73,
+      "textures": 30,
+      "inflight": 0,
+      "pending": 0,
+      "pinned": 19,
+      "pinSeconds": 5.36
+    },
+    "diagnostics": "FPS 1.3 · Ort. 1.2\nSon kare aralığı 749.9 ms\nÇizim çağrısı 209 · Üçgen 463498\nDüşük · 1152×648 · DPR 1.00\nGölge kapalı · Arazi hata çarpanı 3.5\nWebGL tahmini 345 MiB · Dokular 311 MiB\nJS yığını 157 MiB",
+    "frames": [
+      {
+        "ms": 808.4,
+        "calls": 195,
+        "triangles": 415757
+      },
+      {
+        "ms": 814.7,
+        "calls": 195,
+        "triangles": 415757
+      },
+      {
+        "ms": 783.3,
+        "calls": 195,
+        "triangles": 415757
+      },
+      {
+        "ms": 740.3,
+        "calls": 206,
+        "triangles": 462971
+      },
+      {
+        "ms": 790.3,
+        "calls": 206,
+        "triangles": 462971
+      },
+      {
+        "ms": 824.6,
+        "calls": 205,
+        "triangles": 462969
+      },
+      {
+        "ms": 859.8,
+        "calls": 205,
+        "triangles": 462969
+      },
+      {
+        "ms": 781.7,
+        "calls": 205,
+        "triangles": 462969
+      },
+      {
+        "ms": 765.4,
+        "calls": 210,
+        "triangles": 463500
+      },
+      {
+        "ms": 754.1,
+        "calls": 213,
+        "triangles": 463506
+      },
+      {
+        "ms": 793.1,
+        "calls": 209,
+        "triangles": 463498
+      },
+      {
+        "ms": 868.5,
+        "calls": 209,
+        "triangles": 463498
+      },
+      {
+        "ms": 753.2,
+        "calls": 209,
+        "triangles": 463498
+      },
+      {
+        "ms": 785.5,
+        "calls": 210,
+        "triangles": 463500
+      },
+      {
+        "ms": 734.8,
+        "calls": 210,
+        "triangles": 463500
+      },
+      {
+        "ms": 768.6,
+        "calls": 209,
+        "triangles": 463498
+      },
+      {
+        "ms": 778.1,
+        "calls": 209,
+        "triangles": 463498
+      },
+      {
+        "ms": 713.4,
+        "calls": 209,
+        "triangles": 463498
+      },
+      {
+        "ms": 759.7,
+        "calls": 210,
+        "triangles": 463500
+      },
+      {
+        "ms": 1657,
+        "calls": 213,
+        "triangles": 463506
+      }
+    ],
+    "query": "?map=ist&aircraft=a320neo&spawn=IST-AIR-BOGAZ&quality=low&pr=1&diagnostics=1&telemetry=0&pace=0&swnotice=0&ffc=0&atmosphere=sunrise",
+    "errors": [],
+    "aborted": [
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/landmarks/bogazici_lod3.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/sf/landmarks/cars.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/airports/ltfj_buildings.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/sf/city/packs/trees/species_lod0.glb"
+    ]
+  },
+  "old-city-original": {
+    "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "quality": "low",
+    "pose": [
+      2719.516921258029,
+      210.56359245218394,
+      2853.6223004537087,
+      0.01052025859648838,
+      0.1736382692895879,
+      -0.0018550054345910685,
+      0.9847515598119239
+    ],
+    "aircraft": "a320neo",
+    "paused": true,
+    "spawn": "IST-AIR-KIZKULESI",
+    "sun": [
+      -0.9076733711903687,
+      0.3420201433256687,
+      0.24321034680169384
+    ],
+    "color": [
+      2.7786692631949745,
+      2.2046689948535514,
+      1.5165192455197536
+    ],
+    "exposure": 1.05,
+    "haze": 0.85,
+    "terrain": {
+      "selected": 40,
+      "loaded": 53,
+      "textures": 33,
+      "inflight": 0,
+      "pending": 0,
+      "pinned": 6,
+      "pinSeconds": 1.64
+    },
+    "diagnostics": "FPS 1.3 · Ort. 1.3\nSon kare aralığı 799.9 ms\nÇizim çağrısı 234 · Üçgen 419355\nDüşük · 1152×648 · DPR 1.00\nGölge kapalı · Arazi hata çarpanı 3.5\nWebGL tahmini 346 MiB · Dokular 315 MiB\nJS yığını 171 MiB",
+    "frames": [
+      {
+        "ms": 925.7,
+        "calls": 230,
+        "triangles": 385566
+      },
+      {
+        "ms": 953.1,
+        "calls": 226,
+        "triangles": 385558
+      },
+      {
+        "ms": 801.3,
+        "calls": 226,
+        "triangles": 385558
+      },
+      {
+        "ms": 787.8,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 807.4,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 766.3,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 821.6,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 765,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 810.7,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 881.9,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 794.6,
+        "calls": 238,
+        "triangles": 419363
+      },
+      {
+        "ms": 789.1,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 798.2,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 789.5,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 790,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 805.1,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 782,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 828.1,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 779.4,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 912.1,
+        "calls": 235,
+        "triangles": 419357
+      }
+    ],
+    "query": "?map=ist&aircraft=a320neo&spawn=IST-AIR-KIZKULESI&quality=low&pr=1&diagnostics=1&telemetry=0&pace=0&swnotice=0&ffc=0",
+    "errors": [],
+    "aborted": [
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/airports/shared/fac_office.ktx2",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/airports/shared/fac_office_e.ktx2",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/airports/shared/fac_garage.ktx2",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/airports/shared/roof_gravel.ktx2",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/airports/shared/fac_cargo.ktx2",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/airports/shared/fac_glass.ktx2",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/airports/shared/roof_membrane.ktx2",
+      "net::ERR_ABORTED http://localhost:5190/assets/aircraft/a320neo/a320neo_lod.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/airports/ltfj_buildings.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/airports/ltfm_buildings.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/sf/city/packs/trees/species_lod0.glb"
+    ]
+  },
+  "old-city-sunset": {
+    "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "quality": "low",
+    "pose": [
+      2719.516921258029,
+      210.56359245218394,
+      2853.6223004537087,
+      0.01052025859648838,
+      0.1736382692895879,
+      -0.0018550054345910691,
+      0.9847515598119239
+    ],
+    "aircraft": "a320neo",
+    "paused": true,
+    "spawn": "IST-AIR-KIZKULESI",
+    "sun": [
+      -0.8627299156628209,
+      0.08715574274765817,
+      -0.4980973490458729
+    ],
+    "color": [
+      2.2042000586029027,
+      0.8023507665293236,
+      0.171389249741126
+    ],
+    "exposure": 1.25,
+    "haze": 0.92,
+    "terrain": {
+      "selected": 40,
+      "loaded": 53,
+      "textures": 33,
+      "inflight": 0,
+      "pending": 0,
+      "pinned": 6,
+      "pinSeconds": 5.46
+    },
+    "diagnostics": "FPS 1.2 · Ort. 1.3\nSon kare aralığı 816.6 ms\nÇizim çağrısı 235 · Üçgen 419357\nDüşük · 1152×648 · DPR 1.00\nGölge kapalı · Arazi hata çarpanı 3.5\nWebGL tahmini 367 MiB · Dokular 335 MiB\nJS yığını 157 MiB",
+    "frames": [
+      {
+        "ms": 787.6,
+        "calls": 226,
+        "triangles": 385558
+      },
+      {
+        "ms": 773.4,
+        "calls": 226,
+        "triangles": 385558
+      },
+      {
+        "ms": 810.4,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 763.5,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 795.2,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 805.1,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 798.9,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 801.6,
+        "calls": 238,
+        "triangles": 419363
+      },
+      {
+        "ms": 757.1,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 824.2,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 785.1,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 839.7,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 813.7,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 821.1,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 826.7,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 800.7,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 853.5,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 787.7,
+        "calls": 238,
+        "triangles": 419363
+      },
+      {
+        "ms": 2448.5,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 11.5,
+        "calls": 235,
+        "triangles": 419357
+      }
+    ],
+    "query": "?map=ist&aircraft=a320neo&spawn=IST-AIR-KIZKULESI&quality=low&pr=1&diagnostics=1&telemetry=0&pace=0&swnotice=0&ffc=0&atmosphere=sunset",
+    "errors": [],
+    "aborted": [
+      "net::ERR_ABORTED http://localhost:5190/assets/sf/landmarks/cars.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/landmarks/bogazici_lod2.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/landmarks/fsm_lod3.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/landmarks/bogazici_lod3.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/landmarks/yss_lod3.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/landmarks/galata_bridge_lod2.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/airports/shared/fac_cargo.ktx2",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/airports/shared/fac_office_e.ktx2",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/airports/shared/roof_gravel.ktx2",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/airports/shared/fac_office.ktx2",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/airports/shared/fac_garage.ktx2",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/airports/shared/roof_metal.ktx2",
+      "net::ERR_ABORTED http://localhost:5190/assets/aircraft/a320neo/a320neo_lod.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/aircraft/b737/b737_lod.glb",
+      "net::ERR_ABORTED http://localhost:5190/assets/ist/airports/ltfm_buildings.glb"
+    ]
+  },
+  "repeat/old-city-original": {
+    "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "quality": "low",
+    "pose": [
+      2719.516921258029,
+      210.56359245218394,
+      2853.6223004537087,
+      0.01052025859648838,
+      0.1736382692895879,
+      -0.0018550054345910691,
+      0.9847515598119239
+    ],
+    "aircraft": "a320neo",
+    "paused": true,
+    "spawn": "IST-AIR-KIZKULESI",
+    "sun": [
+      -0.9076733711903687,
+      0.3420201433256687,
+      0.24321034680169384
+    ],
+    "color": [
+      2.7786692631949745,
+      2.2046689948535514,
+      1.5165192455197536
+    ],
+    "exposure": 1.05,
+    "haze": 0.85,
+    "terrain": {
+      "selected": 40,
+      "loaded": 53,
+      "textures": 33,
+      "inflight": 0,
+      "pending": 0,
+      "pinned": 6,
+      "pinSeconds": 5.52
+    },
+    "diagnostics": "FPS 1.3 · Ort. 1.2\nSon kare aralığı 766.7 ms\nÇizim çağrısı 238 · Üçgen 419363\nDüşük · 1152×648 · DPR 1.00\nGölge kapalı · Arazi hata çarpanı 3.5\nWebGL tahmini 346 MiB · Dokular 315 MiB\nJS yığını 148 MiB",
+    "frames": [
+      {
+        "ms": 786.5,
+        "calls": 226,
+        "triangles": 385558
+      },
+      {
+        "ms": 730.3,
+        "calls": 226,
+        "triangles": 385558
+      },
+      {
+        "ms": 797.3,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 758.6,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 743.8,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 804.4,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 838.7,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 793.5,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 818.3,
+        "calls": 238,
+        "triangles": 419363
+      },
+      {
+        "ms": 807.3,
+        "calls": 238,
+        "triangles": 419363
+      },
+      {
+        "ms": 796.1,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 823.2,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 782.5,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 756.8,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 841.6,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 821.6,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 792.9,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 786.6,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 780,
+        "calls": 238,
+        "triangles": 419363
+      },
+      {
+        "ms": 2396.1,
+        "calls": 238,
+        "triangles": 419363
+      }
+    ],
+    "query": "?map=ist&aircraft=a320neo&spawn=IST-AIR-KIZKULESI&quality=low&pr=1&diagnostics=1&telemetry=0&pace=0&swnotice=0&ffc=0",
+    "errors": [],
+    "aborted": [
+      "net::ERR_ABORTED http://localhost:5191/assets/aircraft/a320neo/a320neo.glb?v=696226590b",
+      "net::ERR_ABORTED http://localhost:5191/assets/ist/airports/shared/roof_metal.ktx2?v=40b9d9e451",
+      "net::ERR_ABORTED http://localhost:5191/assets/ist/airports/shared/fac_cargo.ktx2?v=40b9d9e451",
+      "net::ERR_ABORTED http://localhost:5191/assets/ist/airports/shared/fac_office.ktx2?v=40b9d9e451",
+      "net::ERR_ABORTED http://localhost:5191/assets/ist/airports/shared/fac_office_e.ktx2?v=40b9d9e451",
+      "net::ERR_ABORTED http://localhost:5191/assets/ist/airports/shared/fac_garage.ktx2?v=40b9d9e451",
+      "net::ERR_ABORTED http://localhost:5191/assets/ist/airports/shared/fac_hangar_door.ktx2?v=40b9d9e451",
+      "net::ERR_ABORTED http://localhost:5191/assets/ist/airports/shared/fac_hangar.ktx2?v=40b9d9e451",
+      "net::ERR_ABORTED http://localhost:5191/assets/ist/airports/shared/roof_gravel.ktx2?v=40b9d9e451",
+      "net::ERR_ABORTED http://localhost:5191/assets/aircraft/a320neo/a320neo_lod.glb?v=696226590b",
+      "net::ERR_ABORTED http://localhost:5191/assets/aircraft/b737/b737_lod.glb?v=4413ca6777",
+      "net::ERR_ABORTED http://localhost:5191/assets/ist/airports/shared/fac_jetbridge.ktx2?v=40b9d9e451"
+    ]
+  },
+  "repeat/old-city-sunset": {
+    "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "quality": "low",
+    "pose": [
+      2719.516921258029,
+      210.56359245218394,
+      2853.6223004537087,
+      0.01052025859648838,
+      0.1736382692895879,
+      -0.0018550054345910685,
+      0.9847515598119239
+    ],
+    "aircraft": "a320neo",
+    "paused": true,
+    "spawn": "IST-AIR-KIZKULESI",
+    "sun": [
+      -0.8627299156628209,
+      0.08715574274765817,
+      -0.4980973490458729
+    ],
+    "color": [
+      2.2042000586029027,
+      0.8023507665293236,
+      0.171389249741126
+    ],
+    "exposure": 1.25,
+    "haze": 0.92,
+    "terrain": {
+      "selected": 40,
+      "loaded": 53,
+      "textures": 33,
+      "inflight": 0,
+      "pending": 0,
+      "pinned": 6,
+      "pinSeconds": 0.44
+    },
+    "diagnostics": "FPS 1.2 · Ort. 1.1\nSon kare aralığı 816.7 ms\nÇizim çağrısı 235 · Üçgen 419357\nDüşük · 1152×648 · DPR 1.00\nGölge kapalı · Arazi hata çarpanı 3.5\nWebGL tahmini 346 MiB · Dokular 315 MiB\nJS yığını 147 MiB",
+    "frames": [
+      {
+        "ms": 1091.6,
+        "calls": 224,
+        "triangles": 380711
+      },
+      {
+        "ms": 1006.7,
+        "calls": 233,
+        "triangles": 419307
+      },
+      {
+        "ms": 1115.5,
+        "calls": 234,
+        "triangles": 419309
+      },
+      {
+        "ms": 793,
+        "calls": 234,
+        "triangles": 419309
+      },
+      {
+        "ms": 842.7,
+        "calls": 234,
+        "triangles": 419309
+      },
+      {
+        "ms": 855.6,
+        "calls": 233,
+        "triangles": 419307
+      },
+      {
+        "ms": 827.3,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 838.3,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 1606.1,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 60.6,
+        "calls": 238,
+        "triangles": 419363
+      },
+      {
+        "ms": 859.1,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 801.3,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 924.4,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 1044.3,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 990.3,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 956.6,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 733.9,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 864.3,
+        "calls": 234,
+        "triangles": 419355
+      },
+      {
+        "ms": 820.6,
+        "calls": 235,
+        "triangles": 419357
+      },
+      {
+        "ms": 2518.1,
+        "calls": 238,
+        "triangles": 419363
+      }
+    ],
+    "query": "?map=ist&aircraft=a320neo&spawn=IST-AIR-KIZKULESI&quality=low&pr=1&diagnostics=1&telemetry=0&pace=0&swnotice=0&ffc=0&atmosphere=sunset",
+    "errors": [],
+    "aborted": [
+      "net::ERR_ABORTED http://localhost:5191/assets/ist/airports/shared/roof_metal.ktx2?v=40b9d9e451",
+      "net::ERR_ABORTED http://localhost:5191/assets/ist/airports/shared/fac_office.ktx2?v=40b9d9e451",
+      "net::ERR_ABORTED http://localhost:5191/assets/ist/airports/shared/fac_office_e.ktx2?v=40b9d9e451",
+      "net::ERR_ABORTED http://localhost:5191/assets/ist/airports/shared/roof_gravel.ktx2?v=40b9d9e451",
+      "net::ERR_ABORTED http://localhost:5191/assets/ist/airports/ltfm_buildings.glb?v=02f861071c",
+      "net::ERR_ABORTED http://localhost:5191/assets/sf/city/packs/trees/species_lod0.glb?v=2498e7f266"
+    ]
+  }
+}

@@ -5,6 +5,8 @@ import { SunLight } from 'three/addons/lights/SunLight.js';
 import { ATMO, sunTransmittance, createSkyLUT, SKY_LUT_SAMPLE, atmoGLSL, patchAerialPerspective } from './environment-atmosphere.js';
 import { NOISE_GLSL, CLOUD_GLSL, createCloudLayer } from './environment-clouds.js';
 import { createFogBank, loadBankHeight } from './environment-fogbank.js';
+// AeroLab: opt-in, static WebGL atmosphere study. Omit the preset to keep Foundation tuning.
+import { atmospherePreset } from './atmosphere-presets.js';
 import { createShadowEconomy } from './environment-shadows.js';
 
 const D2R = Math.PI / 180;
@@ -14,8 +16,10 @@ export async function createEnvironment(ctx) {
   const { scene, renderer } = ctx;
   const q = new URLSearchParams(location.search);
   const num = (k, d) => (q.has(k) && q.get(k) !== '' && !Number.isNaN(+q.get(k)) ? +q.get(k) : d);
-  const sunEl = num('sunEl', 20) * D2R, sunAz = num('sunAz', 255) * D2R;
-  const haze = num('haze', 0.85);
+  const preset = atmospherePreset(q);
+  const sunEl = (preset?.sunEl ?? num('sunEl', 20)) * D2R;
+  const sunAz = (preset?.sunAz ?? num('sunAz', 255)) * D2R;
+  const haze = preset?.haze ?? num('haze', 0.85);
   const useBank = q.get('fogbank') !== '0';
   const useClouds = q.get('clouds') !== '0';
 
@@ -24,25 +28,31 @@ export async function createEnvironment(ctx) {
   ctx.sunDirection = sunDirection;   // shared with the terrain (baked terrain shadows are valid for this sun only)
 
   // sun color at low altitude (through the whole atmosphere, incl. the haze layer)
-  const Tg = sunTransmittance(30, sunDirection.y);
-  const sunRGB = Tg.map((t) => t * ATMO.sunE);
+  const solarRGB = h => sunTransmittance(h, sunDirection.y, 64, preset?.haze)
+    .map((t, i) => t * ATMO.sunE * (preset?.filter[i] ?? 1));
+  const sunRGB = solarRGB(30);
   const ms = ATMO.sunE * (ATMO.ms * 0.25 / Math.PI + 0.012 * Math.max(sunDirection.y + 0.2, 0));
   const ambient = [ms * 0.92, ms * 0.98, ms * 1.08];
 
-  patchAerialPerspective({ sunDir: sunDirection, sunColor: sunRGB, ambient });
+  // A second, higher sample approximates the light above the boundary layer for long sightlines.
+  const upperSun = preset ? solarRGB(2200) : null;
+  if (preset) {
+    for (let i = 0; i < 3; i++) ambient[i] *= preset.filter[i];
+  }
+  patchAerialPerspective({ sunDir: sunDirection, sunColor: sunRGB, ambient, upperSun });
   // THREE.Fog as a parameter block for the patched chunks: near = haze multiplier, far = time (s)
   scene.fog = new THREE.Fog(0x000000, haze, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = num('exposure', 1.05);
+  renderer.toneMappingExposure = preset?.exposure ?? num('exposure', 1.05);
 
   // ---------------- sky ----------------
-  const lut = createSkyLUT(renderer);
+  const lut = createSkyLUT(renderer, preset?.filter);
   lut.uniforms.uSunDir.value.copy(sunDirection);
   lut.uniforms.uHaze.value = haze;
   lut.uniforms.uCamH.value = 300;
   lut.render();
-  const Tcam = sunTransmittance(300, sunDirection.y);
-  const sunDisk = new THREE.Vector3(...Tcam.map((t) => Math.min(t * ATMO.sunE * 4000, 60000)));
+  const diskAt = h => solarRGB(h).map(t => Math.min(t * 4000, 60000));
+  const sunDisk = new THREE.Vector3(...diskAt(300));
   const skyUniforms = {
     uLut: { value: lut.texture }, uSunDir: { value: sunDirection.clone() }, uCamH: { value: 300 },
     uSunDisk: { value: sunDisk }, uTime: { value: 0 }, uClouds: { value: useClouds ? 1 : 0 },
@@ -121,7 +131,7 @@ export async function createEnvironment(ctx) {
   envScene.add(envDome);
   const envRT = pmrem.fromScene(envScene, 0, 1, 1000);
   scene.environment = envRT.texture;
-  scene.environmentIntensity = num('envI', 1.0);
+  scene.environmentIntensity = preset?.envI ?? num('envI', 1.0);
   pmrem.dispose();
 
   // ---------------- lights ----------------
@@ -211,6 +221,7 @@ export async function createEnvironment(ctx) {
       lutTimer += dt;
       if (lutTimer > 0.2 && Math.abs(h - lastLutH) > Math.max(20, lastLutH * 0.03)) {
         lut.uniforms.uCamH.value = h;
+        if (preset) sunDisk.fromArray(diskAt(h));
         lut.render();
         lastLutH = h;
         lutTimer = 0;
