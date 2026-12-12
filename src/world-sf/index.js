@@ -16,9 +16,12 @@ export async function createSFWorld({ scene, renderer, camera, loader, quality =
   const optional = (p, empty) => (other ? p.catch((e) => { if (e && (e.status === 404 || e.status === 403)) return empty; throw e; }) : p);
   // packs.json (tools/assets/packs.mjs): the map's repackaged runtime files (lighter variants per device class, merged
   // files); every layer falls back to the original files when an entry (or the whole file) is missing
-  const packsP = loader.loadJSON(A + 'packs.json').catch((e) => { if (isNetworkError(e)) throw e; return {}; });
+  // AeroLab prototypes have no pack, landmarks, streaming tiles or city layers.
+  const prototype = map?.prototypeRegion;
+  const packsP = prototype ? {} : loader.loadJSON(A + 'packs.json').catch((e) => { if (isNetworkError(e)) throw e; return {}; });
   const [runways, landmarks, region, packs] = await Promise.all([
-    given || optional(loader.loadJSON(D + 'runways.json'), { airports: [] }), optional(loader.loadJSON(D + 'landmarks.json'), { landmarks: [] }), loader.loadJSON(D + 'region.json'), packsP,
+    given || optional(loader.loadJSON(D + 'runways.json'), { airports: [] }), prototype ? { landmarks: [] } : optional(loader.loadJSON(D + 'landmarks.json'), { landmarks: [] }),
+    map?.region || loader.loadJSON(D + 'region.json'), packsP,
   ]);
   // playable: the first playable frame has been shown (loading screen gone). Until then the layers load only what the
   // start needs (post-start streaming would compete with the aircraft download and the shader pre-warm, whose frames
@@ -88,17 +91,17 @@ export async function createSFWorld({ scene, renderer, camera, loader, quality =
   if (prewarmP) prewarmP.catch(() => {});
   onProgress(0.05, 'Gökyüzü ve ışık');
   const environment = await createEnvironment(ctx);
-  onProgress(0.15, 'Arazi ve hava fotoğrafları');
-  const terrain = await createTerrain(ctx);
+  onProgress(0.15, prototype ? map.title : 'Arazi ve hava fotoğrafları');
+  const terrain = prototype ? (await import('./prototype.js')).createPrototypeTerrain(ctx) : await createTerrain(ctx);
   scene.add(terrain.object);
   ctx.terrain = terrain;
 
   // the three layers are independent once the terrain exists: their index / manifest / atlas downloads run in parallel
   // (they used to wait for each other); scene and hit-test order stay airports, city, landmarks
-  const steps = [['Havalimanları', createAirports], ['Şehir', createCity], ['Simge yapılar', createLandmarks]];
+  const steps = prototype ? [] : [['Havalimanları', createAirports], ['Şehir', createCity], ['Simge yapılar', createLandmarks]];
   let made = 0;
   const pendingLabel = () => (steps.find((st) => !st.done) || steps[steps.length - 1])[0];
-  onProgress(0.3, steps.map((st) => st[0]).join(', '));
+  onProgress(0.3, prototype ? map.title : steps.map((st) => st[0]).join(', '));
   const built = await Promise.all(steps.map(async (st) => {
     const [label, factory] = st;
     try {

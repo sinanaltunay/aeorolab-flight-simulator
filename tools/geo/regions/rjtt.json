@@ -1,0 +1,30 @@
+{
+  "id": "rjtt",
+  "name": "Tokyo Haneda",
+  "status": "template",
+  "origin": {
+    "lon": 139.78,
+    "lat": 35.55
+  },
+  "crs": "EPSG:32654",
+  "bboxLonLat": [
+    139.58,
+    35.39,
+    139.98,
+    35.71
+  ],
+  "terrain": {
+    "spacingMeters": 500,
+    "heightLevel": 8,
+    "imageryLevel": 6
+  },
+  "approachMeters": 8000,
+  "airports": [
+    {
+      "icao": "RJTT",
+      "code": "HND",
+      "name": "Tokyo Haneda",
+      "runways": []
+    }
+  ]
+}

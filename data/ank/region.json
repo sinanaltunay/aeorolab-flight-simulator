@@ -1,0 +1,70 @@
+{
+  "id": "ank",
+  "name": "Ankara",
+  "status": "prototype",
+  "crs": "EPSG:32636",
+  "origin": {
+    "lon": 32.995449,
+    "lat": 40.1301005
+  },
+  "originUTM": [
+    499612.266264,
+    4442197.274375
+  ],
+  "bboxLonLat": [
+    32.85,
+    40.01,
+    33.14,
+    40.25
+  ],
+  "local": {
+    "minX": -12415,
+    "maxX": 12337,
+    "minZ": -13319,
+    "maxZ": 13331
+  },
+  "terrain": {
+    "spacingMeters": 400,
+    "heightLevel": 8,
+    "imageryLevel": 6
+  },
+  "source": "OurAirports, public domain, runways.csv row 239304 @ b025de815aa02d2f0e4de740fb469f73d130e5ce",
+  "spawns": [
+    {
+      "id": "LTAC-03L",
+      "name": "ESB · Pist 03L",
+      "airport": "LTAC",
+      "x": -767.690644,
+      "z": 1046.474118,
+      "heading": 0.632778
+    },
+    {
+      "id": "LTAC-03L-FINAL",
+      "name": "ESB · 03L son yaklaşma",
+      "x": -5525.398013,
+      "z": 7533.865396,
+      "heading": 0.632778,
+      "airborne": true,
+      "final": true,
+      "altitude": 1379.864568
+    },
+    {
+      "id": "LTAC-21R",
+      "name": "ESB · Pist 21R",
+      "airport": "LTAC",
+      "x": 974.262252,
+      "z": -1328.772853,
+      "heading": -2.508815
+    },
+    {
+      "id": "LTAC-21R-FINAL",
+      "name": "ESB · 21R son yaklaşma",
+      "x": 5731.969621,
+      "z": -7816.164131,
+      "heading": -2.508815,
+      "airborne": true,
+      "final": true,
+      "altitude": 1386.874968
+    }
+  ]
+}
