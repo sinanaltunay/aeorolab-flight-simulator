@@ -146,7 +146,7 @@ export function buildLights(meta, A, ctx) {
     name: 'apt-lights',
     vertexShader: VS, fragmentShader: FS,
     uniforms: {
-      uTime: { value: 0 }, uDay: { value: 1 }, uPxScale: { value: 800 }, uMinPx: { value: 1.6 }, uGain: { value: 1 },
+      uTime: { value: 0 }, uDay: { value: 1 }, uPxScale: { value: 800 }, uMinPx: { value: 1.6 }, uGain: { value: ctx.nightAmount == null ? 1 : 0.52 },
       uViewport: { value: new THREE.Vector2(1440, 900) }, uFogDensity: { value: 0 }, uFarFade: { value: 30000 },
     },
     transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending, toneMapped: true,
@@ -155,6 +155,7 @@ export function buildLights(meta, A, ctx) {
   mesh.name = `apt-lights-${meta.icao}`;
   const hs = new Float32Array(n), ms = new Uint8Array(n);
   for (let i = 0; i < n; i++) { hs[i] = P[3 * i + 2]; ms[i] = M[i]; }
+  mesh.userData.lightRadius = ctx.nightAmount == null ? 1.5 : 1.1;
   mesh.userData.heights = hs;
   mesh.userData.modes = ms;
   mesh.position.set(ox, 0, oz);
@@ -177,7 +178,7 @@ export function updateLights(meshes, { time, day, camera, renderer, scene }) {
     u.uTime.value = time;
     u.uDay.value = day;
     u.uPxScale.value = pxScale;
-    u.uMinPx.value = 1.5 * _v2.y / 900;
+    u.uMinPx.value = m.userData.lightRadius * _v2.y / 900;
     u.uViewport.value.copy(_v2);
     u.uFogDensity.value = dens;
   }

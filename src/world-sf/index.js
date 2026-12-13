@@ -117,7 +117,13 @@ export async function createSFWorld({ scene, renderer, camera, loader, quality =
     }
   }));
   const layers = built.filter(Boolean);
-  for (const l of layers) scene.add(l.object);
+  for (const l of layers) {
+    if (ctx.nightAmount != null) {
+      l.setNight?.(ctx.nightAmount);
+      l.setDaylight?.(1 - ctx.nightAmount);
+    }
+    scene.add(l.object);
+  }
   // readiness of the start area: progress = parts done (terrain + each layer)
   const parts = [['Arazi', terrain.ready], ...layers.map((l, k) => [steps[built.indexOf(l)][0], l.ready])];
   let readyN = 0;

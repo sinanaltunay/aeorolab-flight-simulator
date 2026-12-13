@@ -41,6 +41,7 @@ export async function createCity(ctx, options = {}) {
   const materialP = createCityMaterial(ctx.renderer, atlasVar ? ctx.assets + atlasVar : base + 'atlas/', q0 && q0.anisotropy);
   materialP.catch(() => {});
   const index = await assetData(base + 'index.json', 'json');
+  ctx.cityGlow?.populate(index.levels[0]);
   const { material, materialFar, uniforms, textures } = await materialP;
   const gltf = ctx.loader?.gltf || (await import('../core/assets.js')).createAssetLoader(ctx.renderer).gltf;
 

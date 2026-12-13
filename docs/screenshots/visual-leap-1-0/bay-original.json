@@ -1,0 +1,95 @@
+{
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "quality": "low",
+  "city": {
+    "loaded": 7,
+    "visible": 4,
+    "tris": 2372,
+    "queued": 15,
+    "active": 4,
+    "aborted": 0,
+    "speed": 0,
+    "ringS": 0,
+    "trees": {
+      "tiles": 1,
+      "instances": 0,
+      "near": "none",
+      "instMB": 0.2
+    }
+  },
+  "canvasSize": [
+    1152,
+    648
+  ],
+  "pose": [
+    5972.557688958506,
+    700.3841284865024,
+    -16577.690584638938,
+    0.010218838117297301,
+    0.5518955409302683,
+    -0.006763701402034983,
+    0.8338232064365703,
+    58.639805029154516
+  ],
+  "aircraft": "a320neo",
+  "paused": true,
+  "spawn": "AIR-BAY",
+  "sun": [
+    -0.9076733711903687,
+    0.3420201433256687,
+    0.24321034680169384
+  ],
+  "color": [
+    2.7786692631949745,
+    2.2046689948535514,
+    1.5165192455197536
+  ],
+  "exposure": 1.05,
+  "haze": 0.85,
+  "terrain": {
+    "selected": 37,
+    "loaded": 57,
+    "textures": 43,
+    "inflight": 0,
+    "pending": 0,
+    "pinned": 5,
+    "pinSeconds": 40.42
+  },
+  "diagnostics": "FPS 0.1 · Ort. 0.1\nSon kare aralığı 8349.8 ms\nÇizim çağrısı 273 · Üçgen 781622\nDüşük · 1152×648 · DPR 1.00\nGölge kapalı · Arazi hata çarpanı 3.5\nWebGL tahmini 408 MiB · Dokular 379 MiB\nJS yığını 182 MiB",
+  "frames": [
+    {
+      "ms": 9810.4,
+      "calls": 271,
+      "triangles": 755512
+    },
+    {
+      "ms": 7417.4,
+      "calls": 270,
+      "triangles": 755510
+    },
+    {
+      "ms": 8303.7,
+      "calls": 273,
+      "triangles": 781622
+    },
+    {
+      "ms": 8368.5,
+      "calls": 273,
+      "triangles": 781622
+    },
+    {
+      "ms": 8164.9,
+      "calls": 274,
+      "triangles": 781624
+    }
+  ],
+  "loadMs": 148554,
+  "query": "?map=sf&aircraft=a320neo&spawn=AIR-BAY&quality=low&pr=1&diagnostics=1&telemetry=0&pace=0&swnotice=0&ffc=0&prewarm=0",
+  "errors": [],
+  "aborted": [
+    "net::ERR_ABORTED http://localhost:5177/assets/sf/city/packs/trees/species_lod1.glb",
+    "net::ERR_ABORTED http://localhost:5177/assets/aircraft/f22/f22_lod.glb",
+    "net::ERR_ABORTED http://localhost:5177/assets/aircraft/uh60/uh60_lod.glb"
+  ],
+  "duringFlight": 3
+}

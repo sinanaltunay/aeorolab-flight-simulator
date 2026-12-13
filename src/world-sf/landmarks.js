@@ -746,6 +746,7 @@ export async function createLandmarks(ctx) {
         const el = _v.normalize().y;
         night = THREE.MathUtils.clamp((0.12 - el) / 0.2, 0, 1);
       }
+      if (ctx.nightAmount != null) night = ctx.nightAmount;
       for (const m of sink.lamp) m.emissiveIntensity = m.userData.baseEmissive * (0.02 + night);
       FAR.lamp.value = 0.02 + night;   // (merged far LODs: the same lamp factor)
       const blinkOn = ((t / 1.5) % 1) < 0.5;

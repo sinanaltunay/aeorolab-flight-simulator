@@ -1,0 +1,95 @@
+{
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "quality": "low",
+  "city": {
+    "loaded": 26,
+    "visible": 18,
+    "tris": 5761,
+    "queued": 0,
+    "active": 1,
+    "aborted": 0,
+    "speed": 18,
+    "ringS": 0,
+    "trees": {
+      "tiles": 4,
+      "instances": 4,
+      "near": "none",
+      "instMB": 0.2
+    }
+  },
+  "canvasSize": [
+    1152,
+    648
+  ],
+  "pose": [
+    -14509.060772761773,
+    457.9174004381728,
+    -23525.55688773111,
+    0.0240001466322087,
+    0.9755991810653689,
+    0.1395185429575108,
+    -0.16782373800278486,
+    55
+  ],
+  "aircraft": "a320neo",
+  "paused": true,
+  "spawn": "AIR-GGB",
+  "sun": [
+    -0.9076733711903687,
+    0.3420201433256687,
+    0.24321034680169384
+  ],
+  "color": [
+    2.7786692631949745,
+    2.2046689948535514,
+    1.5165192455197536
+  ],
+  "exposure": 1.05,
+  "haze": 0.85,
+  "terrain": {
+    "selected": 52,
+    "loaded": 73,
+    "textures": 41,
+    "inflight": 12,
+    "pending": 0,
+    "pinned": 14,
+    "pinSeconds": 66.43
+  },
+  "diagnostics": "FPS 0.2 · Ort. 0.1\nSon kare aralığı 6666.5 ms\nÇizim çağrısı 182 · Üçgen 350019\nDüşük · 1152×648 · DPR 1.00\nGölge kapalı · Arazi hata çarpanı 3.5\nWebGL tahmini 393 MiB · Dokular 367 MiB\nJS yığını 151 MiB",
+  "frames": [
+    {
+      "ms": 1810.6,
+      "calls": 162,
+      "triangles": 279097
+    },
+    {
+      "ms": 38498.3,
+      "calls": 176,
+      "triangles": 297795
+    },
+    {
+      "ms": 737.4,
+      "calls": 176,
+      "triangles": 297795
+    },
+    {
+      "ms": 12941.6,
+      "calls": 182,
+      "triangles": 350019
+    },
+    {
+      "ms": 2358.1,
+      "calls": 190,
+      "triangles": 410949
+    }
+  ],
+  "loadMs": 230801,
+  "query": "?map=sf&aircraft=a320neo&spawn=AIR-GGB&quality=low&pr=1&diagnostics=1&telemetry=0&pace=0&swnotice=0&ffc=0&prewarm=0",
+  "errors": [],
+  "aborted": [
+    "net::ERR_ABORTED http://localhost:5199/assets/aircraft/a320neo/a320neo.glb?v=696226590b",
+    "net::ERR_ABORTED http://localhost:5199/assets/sf/city/packs/trees/species_lod1.glb?v=2498e7f266",
+    "net::ERR_ABORTED http://localhost:5199/assets/aircraft/f16/f16_lod.glb?v=50e6c4eca0"
+  ],
+  "duringFlight": 3
+}

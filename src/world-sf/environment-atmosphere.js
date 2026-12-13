@@ -313,7 +313,13 @@ export function patchAerialPerspective(p) {
       float a = (1.0 - exp(-0.022 * min(D, tExit))) * fogColor.r;
       col = mix(col, SF_SUN_E * 0.06 + SF_AMB * 1.5, a);
     }
-    return col * T + (1.0 - T) * inscat / max(tau, vec3(1e-9));
+    vec3 result = col * T + (1.0 - T) * inscat / max(tau, vec3(1e-9));
+    ${p.nightAmount == null ? '' : `
+    // Match the low-altitude aerosol layer to the corresponding sky horizon.
+    float veil = (1. - exp(-D * haze * .000056)) * exp(-max(h1,0.) * .00032);
+    vec3 horizon = ${p.nightAmount === 1 ? 'vec3(.077,.073,.114)' : p.nightAmount > .7 ? 'mix(vec3(.106,.092,.183),vec3(.46,.151,.109),pow(max(mu,0.),4.))' : 'mix(vec3(.54,.204,.149),vec3(1.36,.367,.113),pow(max(mu,0.),4.))'};
+    result = mix(result, horizon, veil);`}
+    return result;
   }
 #endif
 `;

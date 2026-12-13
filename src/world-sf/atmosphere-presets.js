@@ -3,6 +3,11 @@
 import { Color } from 'three';
 
 const presets = {
+  golden: { sunEl: 7, sunAz: 284, haze: 0.72, exposure: 1.14, envI: 1.02, sunPower: 1.22, sunTint: 'fff1df' },
+  twilight: { sunEl: 3, sunAz: 293, haze: 1.04, exposure: 1.09, envI: 1.06, sunPower: 0.34, sunTint: 'ffc8a8' },
+  ember: { sunEl: 3, sunAz: 297, haze: 0.8, exposure: 1.14, envI: 1.03, sunPower: 1.36, sunTint: 'ffdfcc' },
+  // At night the directional source represents moonlight.
+  night: { sunEl: 17, sunAz: 316, haze: 0.96, exposure: 1.09, envI: 0.86, sunPower: 0.135, sunTint: '82acff' },
   daylight: { sunEl: 42, sunAz: 215, haze: 0.65, exposure: 1.08, envI: 1.04, sunPower: 1.06, sunTint: 'fffaf5' },
   sunrise: { sunEl: 7, sunAz: 68, haze: 1.15, exposure: 1.24, envI: 1.15, sunPower: 1.22, sunTint: 'fff1e1' },
   sunset: { sunEl: 5, sunAz: 300, haze: 0.92, exposure: 1.25, envI: 1.18, sunPower: 1.32, sunTint: 'ffe6d4' },

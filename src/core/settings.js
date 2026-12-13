@@ -1,3 +1,4 @@
+// AeroLab modification: session quality and landing-light preferences.
 // Persistent player settings (localStorage 'gokyuzu.settings'). Owner: the settings / audio module.
 // The UI edits them (menu / pause screen, src/ui/panels.js) through saveSettings() or patchSettings(); both broadcast
 // the 'gokyuzu:settings' window event (detail = the full settings object) and every module applies what it reads live:
@@ -6,9 +7,19 @@
 //   src/ui/touch.js tilt                          src/ui/tutorial.js   tutorial
 // Old stored objects miss newer keys: loadSettings() fills every missing key (nested ones too) from DEFAULT_SETTINGS, so a
 // stored { volumes: { master: .4 } } keeps its levels and gets muted: false, assist: true, the default alerts, …
+import { IS_MAC } from './platform.js';
 import { detectQuality, capQuality, getQualityCap, clearQualityCap, qualityRank, isQuality } from './quality.js';
 
 const KEY = 'gokyuzu.settings';
+// A deep link sets the choice for this visit only. All settings readers (including
+// the pause panel and HUD/mute patches) must see the same choice as the renderer.
+let sessionQuality;
+export function setSessionQuality(id) {
+  sessionQuality = isQuality(id) ? id : null;
+}
+setSessionQuality(new URLSearchParams(globalThis.location?.search).get('quality'));
+
+export const LANDING_KEYS = { 'Alt+KeyL': IS_MAC ? '⌥L' : 'Alt+L', 'Alt+KeyK': IS_MAC ? '⌥K' : 'Alt+K', F2: 'F2', none: 'Kapalı' };
 export const DEFAULT_SETTINGS = {
   quality: null,            // 'low' | 'medium' | 'high' | 'ultra'; null = auto-detect from the GPU
   volumes: { master: 0.9, engine: 1, voice: 1, atc: 0.8, ambient: 0.8 },   // 0..1 (the audio applies them squared)
@@ -24,6 +35,8 @@ export const DEFAULT_SETTINGS = {
                             // module reads it). Once the player turns it off it stays false: nothing but that switch sets
                             // it back to true (the settings panel's "Varsayılanlara dön" leaves it alone).
   invertPitch: false,
+  landingMode: 'auto',
+  landingKey: 'Alt+KeyL',
   hudMode: null,            // owned by the HUD (full/compact/off); null = HUD default
   atc: true,                // automatic ATC radio in solo mode
   tutorial: true,           // first-flight tutorial, opening key card and contextual hints (src/ui/tutorial.js)
@@ -81,12 +94,15 @@ export function storedSettings() {
       reduceFlash: bool(a.reduceFlash, D.alerts.reduceFlash),
     },
     assist: bool(raw.assist, D.assist),
+    landingMode: raw.landingMode === 'manual' ? 'manual' : D.landingMode,
+    landingKey: Object.hasOwn(LANDING_KEYS, raw.landingKey) ? raw.landingKey : D.landingKey,
   };
 }
 
 export function loadSettings() {
   const merged = storedSettings();
-  if (!merged.quality) merged.quality = detectQuality();
+  if (sessionQuality) merged.quality = sessionQuality;
+  else if (!merged.quality) merged.quality = detectQuality();
   merged.quality = capQuality(merged.quality);   // ceiling left by a graphics-memory failure on this device (gpu-guard.js)
   return merged;
 }
@@ -96,7 +112,13 @@ function broadcast(settings) {
 }
 
 /** Persist and broadcast: window event 'gokyuzu:settings' with detail = the full settings object. */
-export function saveSettings(settings) {
+export function saveSettings(settings, { qualityChosen = false } = {}) {
+  if (sessionQuality && !qualityChosen && settings.quality === capQuality(sessionQuality)) {
+    writeRaw({ ...settings, quality: storedSettings().quality });
+    broadcast(settings);
+    return settings;
+  }
+  sessionQuality = null;
   // the player raised the quality above the post-failure ceiling themselves: respect that from now on
   const cap = getQualityCap();
   if (cap && settings && qualityRank(settings.quality) > qualityRank(cap.q)) clearQualityCap();
@@ -115,6 +137,7 @@ export function patchSettings(patch) {
   const base = isObj(raw) ? raw : {};
   const p = typeof patch === 'function' ? patch(storedSettings()) : patch;
   if (!isObj(p)) return loadSettings();
+  if ('quality' in p) sessionQuality = null;
   const next = { ...base, ...p };
   for (const k of ['volumes', 'alerts']) if (isObj(p[k])) next[k] = { ...(isObj(base[k]) ? base[k] : {}), ...p[k] };
   writeRaw(next);

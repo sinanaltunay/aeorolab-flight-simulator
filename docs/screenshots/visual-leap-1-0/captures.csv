@@ -1,0 +1,12 @@
+view,samples,median_interval_ms,median_draws,median_triangles,estimated_webgl_MiB,visible_city_tiles,queued_city_tiles,errors,cancelled_requests,resumed_horizontal_m
+bay-ember,5,8654.2,271,751252,412,5,27,0,10,0
+bay-original,5,8303.7,273,781622,408,4,15,0,3,0
+bay-twilight,5,6085.7,267,716436,406,6,31,0,3,0
+exterior-golden,5,4001.4,181,328325,351,18,0,0,2,0
+exterior-original,5,2358.1,176,297795,393,18,0,0,3,0
+short-night,5,3321.5,227,819032,428,5,0,0,0,14.330837769176295
+short-original,5,7509,234,888464,435,5,8,0,2,0
+skyline-night,5,4361.6,232,553605,474,17,0,0,4,14.861833332676019
+skyline-original,20,2170.1,235.0,570969.0,433,17,0,0,6,0
+sunset-ember,5,3583.8,227,415487,375,9,0,0,6,0
+sunset-original,20,3044.1,239.0,534634.0,400,37,0,0,7,0

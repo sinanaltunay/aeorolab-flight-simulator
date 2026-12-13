@@ -5,7 +5,7 @@ import { atmospherePreset } from '../src/world-sf/atmosphere-presets.js';
 import { ATMO, sunTransmittance, createSkyLUT, patchAerialPerspective } from '../src/world-sf/environment-atmosphere.js';
 
 const parse = query => atmospherePreset(new URLSearchParams(query));
-for (const value of ['', 'classic', 'constructor', '__proto__', 'night']) {
+for (const value of ['', 'classic', 'constructor', '__proto__', 'midnight']) {
   assert.equal(parse('atmosphere=' + value + '&sunTint=aa0000&sunPower=2'), null);
 }
 assert.equal(parse('sunEl=42&haze=1&sunPower=2'), null);

@@ -1,0 +1,169 @@
+{
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "quality": "low",
+  "city": {
+    "loaded": 37,
+    "visible": 37,
+    "tris": 162854,
+    "queued": 0,
+    "active": 0,
+    "aborted": 0,
+    "speed": 0,
+    "ringS": 0,
+    "trees": {
+      "tiles": 4,
+      "instances": 211,
+      "near": "loaded",
+      "instMB": 0.3
+    }
+  },
+  "pose": [
+    1347.8659423644917,
+    360.50979679067405,
+    1531.0845064270552,
+    0.009802191366087775,
+    0.4771290780821251,
+    -0.00532215567116403,
+    0.8787624448916418,
+    58.639805029154516
+  ],
+  "aircraft": "a320neo",
+  "paused": true,
+  "spawn": "IST-AIR-HALIC",
+  "sun": [
+    -0.8627299156628209,
+    0.08715574274765817,
+    -0.4980973490458729
+  ],
+  "color": [
+    2.2042000586029027,
+    0.8023507665293236,
+    0.171389249741126
+  ],
+  "exposure": 1.25,
+  "haze": 0.92,
+  "terrain": {
+    "selected": 37,
+    "loaded": 53,
+    "textures": 31,
+    "inflight": 0,
+    "pending": 0,
+    "pinned": 6,
+    "pinSeconds": 4.28
+  },
+  "diagnostics": "FPS 0.2 · Ort. 0.4\nSon kare aralığı 5983.1 ms\nÇizim çağrısı 240 · Üçgen 534636\nDüşük · 1152×648 · DPR 1.00\nGölge kapalı · Arazi hata çarpanı 3.5\nWebGL tahmini 400 MiB · Dokular 363 MiB\nJS yığını 161 MiB",
+  "frames": [
+    {
+      "ms": 2015,
+      "calls": 230,
+      "triangles": 441693
+    },
+    {
+      "ms": 2026.3,
+      "calls": 238,
+      "triangles": 526541
+    },
+    {
+      "ms": 1948.4,
+      "calls": 238,
+      "triangles": 526541
+    },
+    {
+      "ms": 1971.6,
+      "calls": 238,
+      "triangles": 526541
+    },
+    {
+      "ms": 3051.2,
+      "calls": 237,
+      "triangles": 526539
+    },
+    {
+      "ms": 2873,
+      "calls": 237,
+      "triangles": 526539
+    },
+    {
+      "ms": 4094.4,
+      "calls": 239,
+      "triangles": 534634
+    },
+    {
+      "ms": 3171.8,
+      "calls": 240,
+      "triangles": 534636
+    },
+    {
+      "ms": 2905.2,
+      "calls": 240,
+      "triangles": 534636
+    },
+    {
+      "ms": 6831.1,
+      "calls": 239,
+      "triangles": 534634
+    },
+    {
+      "ms": 3477.6,
+      "calls": 239,
+      "triangles": 534634
+    },
+    {
+      "ms": 2919.8,
+      "calls": 240,
+      "triangles": 534636
+    },
+    {
+      "ms": 2653.4,
+      "calls": 240,
+      "triangles": 534636
+    },
+    {
+      "ms": 2806.2,
+      "calls": 240,
+      "triangles": 534636
+    },
+    {
+      "ms": 4386.2,
+      "calls": 239,
+      "triangles": 534634
+    },
+    {
+      "ms": 3075.5,
+      "calls": 239,
+      "triangles": 534634
+    },
+    {
+      "ms": 3063,
+      "calls": 239,
+      "triangles": 534634
+    },
+    {
+      "ms": 6244.8,
+      "calls": 240,
+      "triangles": 534636
+    },
+    {
+      "ms": 3037,
+      "calls": 240,
+      "triangles": 534636
+    },
+    {
+      "ms": 4165.7,
+      "calls": 239,
+      "triangles": 534634
+    }
+  ],
+  "loadMs": 55293,
+  "query": "?map=ist&aircraft=a320neo&spawn=IST-AIR-HALIC&quality=low&pr=1&diagnostics=1&telemetry=0&pace=0&swnotice=0&ffc=0&atmosphere=sunset",
+  "errors": [],
+  "aborted": [
+    "net::ERR_ABORTED http://localhost:5199/assets/ist/airports/ltba_buildings.glb?v=02f861071c",
+    "net::ERR_ABORTED http://localhost:5199/assets/ist/airports/shared/roof_gravel.ktx2?v=40b9d9e451",
+    "net::ERR_ABORTED http://localhost:5199/assets/ist/airports/shared/ist_atlas.ktx2?v=40b9d9e451",
+    "net::ERR_ABORTED http://localhost:5199/assets/ist/airports/shared/fac_garage.ktx2?v=40b9d9e451",
+    "net::ERR_ABORTED http://localhost:5199/assets/ist/airports/shared/ist_atlas_mr.ktx2?v=40b9d9e451",
+    "net::ERR_ABORTED http://localhost:5199/assets/aircraft/b737/b737_lod.glb?v=4413ca6777",
+    "net::ERR_ABORTED http://localhost:5199/assets/ist/airports/ltfj_buildings.glb?v=02f861071c"
+  ]
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AeroLab · Low-light flights</title>
+<style>
+*{box-sizing:border-box}body{background:#090f1a;color:#eeeef5;font:15px system-ui,sans-serif;margin:0;color-scheme:dark}
+main{width:min(1160px,93%,max(680px,calc((100svh - 282px)*16/9)));margin:0 auto 30px}header,.caption,nav,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{height:72px;letter-spacing:.14em;font-weight:750}header small{font:500 12px ui-monospace,monospace;color:#a2b0c9}
+h1{font-size:clamp(24px,3.6vw,42px);margin:0 0 4px;font-weight:550;letter-spacing:-.035em}
+nav{justify-content:flex-start;gap:6px;margin:0 0 16px}
+button,select,a{color:inherit;font:inherit;cursor:pointer;border:1px solid #283449;background:#121c2c;padding:10px 14px;border-radius:8px;text-decoration:none}
+button[aria-pressed=true]{background:#23334d;border-color:#839bba}
+a#fly{background:#ffb178;color:#160f12;font-weight:700}a:hover,button:hover{border-color:#ffb178}
+#view{position:relative;aspect-ratio:16/9;overflow:hidden;isolation:isolate;border-radius:12px;background:#0e1726}
+img{position:absolute;inset:0;width:100%;height:100%}#before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#bar{position:absolute;left:var(--split);height:100%;border-left:2px solid #fffe}
+#bar:after{content:"↔";padding:5px 7px;background:#112137e6;border-radius:20px;position:absolute;left:-17px;top:48%;border:1px solid #ffffffa0}
+#slider{cursor:ew-resize;opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0}
+#view:focus-within{outline:2px solid #ffb178}
+#view span{position:absolute;top:14px;font-size:12px;font-weight:650;background:#09111dd1;padding:6px 10px;border-radius:6px}
+#left{left:14px}#right{right:14px}.caption{padding:18px 0}
+p{color:#a4b3cc;margin:0;line-height:1.55}footer{border-top:1px solid #213048;padding-top:12px;font-size:13px}
+@media(max-width:770px){button,a,select{padding:8px;font-size:13px}header{height:auto;margin:16px 0}.actions{gap:6px}#view span{top:6px;font-size:10px}}
+</style>
+<main>
+<header>AEROLAB <small>VISUAL LEAP 1.0 &nbsp; / &nbsp; A320neo</small></header>
+<nav aria-label="Choose a flight"></nav>
+<div id="view"><img id="after" alt=""><img id="before" alt=""><span id="left">Original</span><span id="right"></span><div id="bar"></div>
+<input type="range" id="slider" min="0" max="100" value="22" aria-label="Reveal original view"></div>
+<div class="caption"><div><h1></h1><p id="sub"></p></div>
+<div class="actions"><select id="quality" aria-label="Graphics budget">
+<option value="medium">M1 · Medium</option><option value="low">Low</option><option value="high">High</option><option value="ultra">RTX · Ultra</option>
+</select><a id="fallback">Fly original</a><a id="fly">Fly now</a></div></div>
+<footer><p id="help">Drag the divider to compare actual 1152 × 648 Chromium frames. Aircraft pose and lens match within each pair. Hardware targets await testing. Flight opens with live diagnostics.</p>
+<p>Gökyüzü · © OpenStreetMap contributors · DataSF · USGS · See the simulator credits and NOTICE for full attribution.</p></footer>
+</main>
+<script>
+const pairs=/*CAPTURES*/[];
+const get=id=>document.getElementById(id);
+let active;
+function link(preset){
+ const q=new URLSearchParams({aircraft:'a320neo',map:active.map,spawn:active.spawn,quality:get('quality').value,diagnostics:1,telemetry:0});
+ if(preset)q.set('atmosphere',preset);
+ return (location.protocol==='file:'?'http://127.0.0.1:3041/':'./')+'?'+q;
+}
+function update(){
+ get('fallback').href=link(active.previous);
+ get('fly').href=link(active.preset);
+}
+function reveal(){
+ const x=+get('slider').value;
+ get('view').style.setProperty('--split',x+'%');
+ get('left').hidden=x<15;
+ get('right').hidden=x>80;
+}
+function choose(p){
+ active=p;
+ get('before').src=p.classic;get('after').src=p.low;
+ get('left').textContent=p.previous?'2.0 sunset':'Original';get('right').textContent=p.label;
+ get('after').alt=p.title+' · '+p.label;get('before').alt=p.title+' · baseline';
+ document.querySelector('h1').textContent=p.title;get('sub').textContent=p.sub;
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===p.label));
+ update();reveal();
+}
+for(const p of pairs){
+ const b=document.createElement('button');b.textContent=p.label;
+ b.onclick=()=>choose(p);document.querySelector('nav').append(b);
+}
+if(location.protocol==='file:')get('help').textContent='Offline comparison · Drag the divider. To fly, launch the local preview on port 3041 first.';
+get('quality').onchange=update;get('slider').oninput=reveal;choose(pairs[0]);
+</script></html>

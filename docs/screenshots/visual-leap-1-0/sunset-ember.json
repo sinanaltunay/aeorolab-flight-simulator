@@ -1,0 +1,100 @@
+{
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "quality": "low",
+  "city": {
+    "loaded": 14,
+    "visible": 9,
+    "tris": 75736,
+    "queued": 0,
+    "active": 0,
+    "aborted": 0,
+    "speed": 0,
+    "ringS": 0,
+    "trees": {
+      "tiles": 4,
+      "instances": 211,
+      "near": "none",
+      "instMB": 0.2
+    }
+  },
+  "canvasSize": [
+    1152,
+    648
+  ],
+  "lightField": 0,
+  "pose": [
+    1347.8659423644917,
+    360.50979679067405,
+    1531.0845064270552,
+    0.009802191366087775,
+    0.4771290780821251,
+    -0.00532215567116403,
+    0.8787624448916418,
+    58.639805029154516
+  ],
+  "aircraft": "a320neo",
+  "paused": true,
+  "spawn": "IST-AIR-HALIC",
+  "sun": [
+    -0.8897854307135199,
+    0.052335956242943835,
+    -0.4533683215378999
+  ],
+  "color": [
+    1.672624442331114,
+    0.41428703379359233,
+    0.04474603695516352
+  ],
+  "exposure": 1.14,
+  "haze": 0.8,
+  "terrain": {
+    "selected": 34,
+    "loaded": 49,
+    "textures": 28,
+    "inflight": 0,
+    "pending": 0,
+    "pinned": 6,
+    "pinSeconds": 19.95
+  },
+  "diagnostics": "FPS 0.2 · Ort. 0.3\nSon kare aralığı 4249.9 ms\nÇizim çağrısı 231 · Üçgen 466556\nDüşük · 1152×648 · DPR 1.00\nGölge kapalı · Arazi hata çarpanı 3.5\nWebGL tahmini 375 MiB · Dokular 343 MiB\nJS yığını 164 MiB",
+  "frames": [
+    {
+      "ms": 2804.9,
+      "calls": 226,
+      "triangles": 415485
+    },
+    {
+      "ms": 3339.1,
+      "calls": 226,
+      "triangles": 415485
+    },
+    {
+      "ms": 3583.8,
+      "calls": 227,
+      "triangles": 415487
+    },
+    {
+      "ms": 4114.8,
+      "calls": 231,
+      "triangles": 466556
+    },
+    {
+      "ms": 4989.2,
+      "calls": 230,
+      "triangles": 466554
+    }
+  ],
+  "loadMs": 75633,
+  "query": "?map=ist&aircraft=a320neo&spawn=IST-AIR-HALIC&quality=low&pr=1&diagnostics=1&telemetry=0&pace=0&swnotice=0&ffc=0&atmosphere=ember&prewarm=0",
+  "errors": [],
+  "aborted": [
+    "net::ERR_ABORTED http://localhost:3000/node_modules/three/examples/jsm/libs/basis/basis_transcoder.wasm",
+    "net::ERR_ABORTED http://localhost:3000/assets/ist/landmarks/sultanahmet.glb?v=5d4b573045",
+    "net::ERR_ABORTED http://localhost:3000/assets/ist/landmarks/yeni_cami.glb?v=5d4b573045",
+    "net::ERR_ABORTED http://localhost:3000/assets/aircraft/b737/b737_lod.glb?v=4413ca6777",
+    "net::ERR_ABORTED http://localhost:3000/assets/ist/airports/ltfj_buildings.glb?v=02f861071c",
+    "net::ERR_ABORTED http://localhost:3000/assets/ist/airports/ltfm_buildings.glb?v=02f861071c"
+  ],
+  "duringFlight": 6,
+  "settle": false
+}

@@ -7,7 +7,7 @@ const labels = {
   brake: 'Fren', flapsDown: 'Flap indir', flapsUp: 'Flap topla', camera: 'Kamera', yawLeft: 'Sol dümen',
   yawRight: 'Sağ dümen', throttleDown: 'Gaz azalt', throttleUp: 'Gaz artır', reset: 'Yeniden başlat',
   pause: 'Duraklat', reverser: 'Ters itki', view: 'Kokpit / dış görünüm', gear: 'İniş takımı',
-  speedbrake: 'Hava freni', autopilot: 'Otopilot', hud: 'HUD', help: 'Yardım',
+  landingLights: 'İniş farları', speedbrake: 'Hava freni', autopilot: 'Otopilot', hud: 'HUD', help: 'Yardım',
 };
 
 function field(parent, name, values, initial, change) {
@@ -80,7 +80,6 @@ export function registerControllerSettings(input) {
         const trigger = draft.triggers[action];
         const value = trigger ? (trigger.inverted ? '~' : '+') + trigger.index : draft.buttons[action];
         field(buttonBox, 'Fiziksel girdi', options, value, v => {
-          delete draft.triggers[action];
           if (v.startsWith('+') || v.startsWith('~')) {
             draft.triggers[action] = { index: Number(v.slice(1)), inverted: v.startsWith('~') };
             draft.buttons[action] = -1;
@@ -89,6 +88,12 @@ export function registerControllerSettings(input) {
           }
           const index = Number(v);
           const old = Object.keys(draft.buttons).find(k => draft.buttons[k] === index && k !== action);
+          if (index >= 0 && old && (action === 'landingLights' || old === 'landingLights')) {
+            notice.textContent = labels[old] + ' için ayrılmış. Önce düğmeyi boşaltın veya başka bir düğme seçin.';
+            drawButton(action);
+            return;
+          }
+          delete draft.triggers[action];
           if (index >= 0 && old) draft.buttons[old] = -1;
           draft.buttons[action] = index;
           apply();

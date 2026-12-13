@@ -2,6 +2,7 @@
 export const AXIS_DEFAULTS = { roll: 0, pitch: 1, yaw: 2, throttle: 3 };
 export const BUTTON_DEFAULTS = {
   brake: 0, flapsDown: 1, flapsUp: 2, camera: 3, yawLeft: 4, yawRight: 5, throttleDown: 6, throttleUp: 7,
+  landingLights: -1,
   reset: 8, pause: 9, reverser: 10, view: 11, gear: 12, speedbrake: 13, autopilot: 14, hud: 15, help: 16,
 };
 export const TRIGGER_ACTIONS = ['throttleUp', 'throttleDown', 'brake'];
@@ -32,6 +33,9 @@ export function gamepadProfile(pad, saved = null) {
   for (const [action, index] of Object.entries(BUTTON_DEFAULTS)) {
     buttons[action] = binding(saved?.buttons?.[action], pad.buttons.length, standard ? index : -1);
   }
+  // An old or hand-edited profile must never fire a second action.
+  if (buttons.landingLights >= 0 && Object.keys(buttons).some(k =>
+    k !== 'landingLights' && buttons[k] === buttons.landingLights)) buttons.landingLights = -1;
   const triggers = {};
   for (const action of TRIGGER_ACTIONS) {
     const trigger = saved?.triggers?.[action];

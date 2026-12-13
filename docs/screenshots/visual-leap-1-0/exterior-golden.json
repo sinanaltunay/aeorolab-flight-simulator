@@ -1,0 +1,96 @@
+{
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "quality": "low",
+  "city": {
+    "loaded": 32,
+    "visible": 18,
+    "tris": 5761,
+    "queued": 0,
+    "active": 0,
+    "aborted": 0,
+    "speed": 17,
+    "ringS": 0,
+    "trees": {
+      "tiles": 4,
+      "instances": 4,
+      "near": "none",
+      "instMB": 0.2
+    }
+  },
+  "canvasSize": [
+    1152,
+    648
+  ],
+  "lightField": 1,
+  "pose": [
+    -14509.060772761773,
+    457.9174004381728,
+    -23525.55688773111,
+    0.0240001466322087,
+    0.9755991810653689,
+    0.1395185429575108,
+    -0.16782373800278486,
+    55
+  ],
+  "aircraft": "a320neo",
+  "paused": true,
+  "spawn": "AIR-GGB",
+  "sun": [
+    -0.9630632890692622,
+    0.1218693434051475,
+    -0.24011864647522366
+  ],
+  "color": [
+    2.4710047129989845,
+    1.1978306482610543,
+    0.3657364691102672
+  ],
+  "exposure": 1.14,
+  "haze": 0.72,
+  "terrain": {
+    "selected": 58,
+    "loaded": 89,
+    "textures": 34,
+    "inflight": 12,
+    "pending": 0,
+    "pinned": 14,
+    "pinSeconds": 35.34
+  },
+  "diagnostics": "FPS 0.3 · Ort. 0.3\nSon kare aralığı 3666.5 ms\nÇizim çağrısı 191 · Üçgen 415365\nDüşük · 1152×648 · DPR 1.00\nGölge kapalı · Arazi hata çarpanı 3.5\nWebGL tahmini 351 MiB · Dokular 326 MiB\nJS yığını 158 MiB",
+  "frames": [
+    {
+      "ms": 6665.9,
+      "calls": 177,
+      "triangles": 302211
+    },
+    {
+      "ms": 5660.4,
+      "calls": 177,
+      "triangles": 302211
+    },
+    {
+      "ms": 178.1,
+      "calls": 181,
+      "triangles": 328325
+    },
+    {
+      "ms": 3545.9,
+      "calls": 191,
+      "triangles": 415365
+    },
+    {
+      "ms": 4001.4,
+      "calls": 189,
+      "triangles": 406659
+    }
+  ],
+  "loadMs": 105024,
+  "query": "?map=sf&aircraft=a320neo&spawn=AIR-GGB&quality=low&pr=1&diagnostics=1&telemetry=0&pace=0&swnotice=0&ffc=0&atmosphere=golden&prewarm=0",
+  "errors": [],
+  "aborted": [
+    "net::ERR_ABORTED http://localhost:3000/node_modules/three/examples/jsm/libs/basis/basis_transcoder.wasm",
+    "net::ERR_ABORTED http://localhost:3000/assets/aircraft/f22/f22_lod.glb?v=5a5d681b8f"
+  ],
+  "duringFlight": 2,
+  "settle": false
+}

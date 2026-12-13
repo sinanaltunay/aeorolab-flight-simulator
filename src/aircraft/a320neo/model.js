@@ -1,3 +1,4 @@
+// AeroLab modification: separate the wing landing lamps from gear and thrust.
 // Airbus A320neo (CFM LEAP-1A) — fictional "Gökyüzü" livery TC-GKA by default. Geometry/textures: blender/aircraft/a320neo/build.py.
 // Rig: control surfaces, Fowler flaps + slats, spoilers (speedbrake / ground spoilers / roll), gear sequence with
 // doors + folding side stays, strut compression, wheel spin + nose-wheel steering, fan spin + blur disc,
@@ -218,11 +219,16 @@ export function createRig(gltfScene) {
     logoL: sprite('light_logo_L', 0xfff0d8, 0.5, 'nav'), logoR: sprite('light_logo_R', 0xfff0d8, 0.5, 'nav'),
     wingL: sprite('light_wing_L', 0xfff4e0, 0.6, 'nav'), wingR: sprite('light_wing_R', 0xfff4e0, 0.6, 'nav'),
   };
-  const spot = new THREE.SpotLight(0xfff2dd, 0, 900, 16 * D, 0.45, 1.6);
+  // One fixed forward cone for both wing lamps. No shadows or volumetric pass.
+  const spot = new THREE.SpotLight(0xfff2dd, 0, 550, 13 * D, 0.72, 2);
+  spot.castShadow = false;
   spot.name = 'landing_spot';
   const pl = localPos('light_landing_L'), pr = localPos('light_landing_R');
   spot.position.copy(pl).add(pr).multiplyScalar(0.5);
-  spot.target.position.copy(spot.position).add(new THREE.Vector3(0, -0.07, -1).normalize().multiplyScalar(60));
+  // A shadowless light shines straight through the fuselage. Keep the lamps
+  // on the wings, but start their shared projection beyond the nose (-Z).
+  spot.position.z = localPos('eye_pilot').z - 4;
+  spot.target.position.copy(spot.position).add(new THREE.Vector3(0, -0.095, -1).normalize().multiplyScalar(60));
   object.add(spot, spot.target);
 
   // ---------------------------------------------------------------- interior / cockpit view
@@ -419,14 +425,13 @@ export function createRig(gltfScene) {
       let on = 0;
       if (k === 'nav') on = lt.nav ? 1 : 0;
       else if (k === 'strobe') on = strobeOn ? 1 : 0;
-      else if (k === 'landing') on = lt.landing && legT > 0.5 ? 1 : 0;
+      else if (k === 'landing') on = lt.landing ? 1 : 0;
       else if (k === 'taxi') on = lt.taxi && legT > 0.98 ? 1 : 0;
       if (k === 'beacon') on = sp === L.bcT ? bc : bc2;
       sp.visible = on > 0.01;
       sp.material.opacity = on;
     }
-    spot.intensity = lt.landing && legT > 0.5 ? 380 : 0;
-    spot.visible = spot.intensity > 0;
+    spot.intensity = lt.landing ? 28000 : 0;
     if (interiorFix) { interiorFix = false; fixInterior(); }
     syncScreenUV();
   }

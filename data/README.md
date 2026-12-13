@@ -33,6 +33,7 @@ decides.
 
 | File | What it holds | Sources |
 |---|---|---|
+| `sf/peninsula.lights` | AeroLab, deflated 2048² intensity grid, 8 m cells. Illustrative street lighting inferred from local building coverage using `tools/geo/sf-light-field.mjs`. | Gökyüzü obstacle tiles, DataSF Building Footprints (PDDL) and © OpenStreetMap contributors (ODbL 1.0) |
 | `sf/region.json`, `ist/region.json` | Map frame: projection, origin, bounds | Project-defined |
 | `sf/osm_aeroways_raw.json` | Raw Overpass extract: runways and aerodromes around the bay | OpenStreetMap |
 | `sf/osm_alameda_raw.json` | Raw Overpass extract: Alameda coastline | OpenStreetMap |
