@@ -1,3 +1,4 @@
+// AeroLab modification: use one switch for the combined landing lamp.
 // UH-60M Black Hawk — model + rig (aircraft agent uh60). Blender source: blender/aircraft/uh60/build.py
 import * as THREE from 'three';
 
@@ -428,7 +429,7 @@ export function createRig(gltfScene) {
       m.emissiveIntensity = on ? 1 : 0.02;
     }
     if (hullMat) hullMat.emissiveIntensity = nav ? 0.06 + 1.6 * (1 - dayLevel) : 0;
-    const land = !!(lt.landing || lt.taxi);
+    const land = !!lt.landing;
     if (spot) spot.intensity = land ? 180 : 0;
     if (L.landing) L.landing.visible = land;
   }

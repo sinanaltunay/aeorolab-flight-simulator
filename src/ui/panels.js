@@ -1,3 +1,4 @@
+// AeroLab modification: landing light controls and explicit quality selection.
 // Modal panels shared by the menu and the pause overlay: Ayarlar (settings), Künye (credits / disclaimer) and the
 // one-time "quality can be changed" hint. (Phones and tablets: the start gate src/ui/touch-gate.js replaced the old
 // touch-only notice; Ayarlar shows the tilt-steering switch in touch mode.)
@@ -28,7 +29,7 @@
 import { injectCSS, BASE_CSS } from './styles.js';
 import { el, clamp } from './util.js';
 import { shared } from './shared.js';
-import { loadSettings, saveSettings, DEFAULT_SETTINGS } from '../core/settings.js';
+import { loadSettings, saveSettings, DEFAULT_SETTINGS, LANDING_KEYS } from '../core/settings.js';
 import { QUALITY, QUALITY_ORDER, detectQuality, resolveQuality } from '../core/quality.js';
 import { detectDevice, integratedGpuAdvice, softwareRenderAdvice } from '../core/gpu-device.js';
 import { resetTutorials } from './tutorial.js';
@@ -282,9 +283,9 @@ export function openSettings(container) {
   const m = modal(container, 'Ayarlar', 'Değişiklikler hemen uygulanır ve bu tarayıcıda saklanır.');
   let s = loadSettings();
   let saving = false;
-  const commit = () => {
+  const commit = (qualityChosen = false) => {
     saving = true;
-    try { s = saveSettings({ ...s, volumes: { ...s.volumes }, alerts: { ...s.alerts } }); } finally { saving = false; }
+    try { s = saveSettings({ ...s, volumes: { ...s.volumes }, alerts: { ...s.alerts } }, { qualityChosen }); } finally { saving = false; }
   };
   const refreshers = [];            // re-read `s` into the controls ("Varsayılanlara dön", a change made elsewhere)
   const refreshAll = () => { for (const fn of refreshers) { try { fn(s); } catch (e) { console.error(e); } } };
@@ -310,7 +311,7 @@ export function openSettings(container) {
     note.textContent = `Bu ${touch ? 'cihaz' : 'bilgisayar'} için önerilen: ${QUALITY[auto] ? QUALITY[auto].label : auto}.${aaVaries ? ' Kenar yumuşatma değişikliği yeniden başlatınca geçerli.' : ''}`;
     note.classList.toggle('hot', aaChange);
   };
-  const qs = segmented(g, items, s.quality, (id) => { s.quality = id; commit(); updateNote(); }, 'Grafik kalitesi');
+  const qs = segmented(g, items, s.quality, (id) => { s.quality = id; commit(true); updateNote(); }, 'Grafik kalitesi');
   note = el('div', 'gkp-note', g, '');
   updateNote();
   refreshers.push(() => { qs.set(s.quality); updateNote(); });
@@ -393,6 +394,10 @@ export function openSettings(container) {
   // assisted flight (src/flight assist module reads settings.assist): stays off once the player turns it off
   const assist = choice(c, 'Destekli uçuş', 'Yeni başlayanlar için kalkış, uçuş ve inişte yardım (varsayılan: açık)', ON_OFF, s.assist === false ? 'off' : 'on',
     (id) => { s.assist = id === 'on'; commit(); });
+  const lamps = choice(c, 'İniş farları', 'Otomatik modda elle yapılan değişiklik bir sonraki pist veya uçuş aşamasına kadar geçerlidir.',
+    [['auto', 'Otomatik'], ['manual', 'Manuel']], s.landingMode, id => { s.landingMode = id; commit(); });
+  const lampKey = choice(c, 'Far tuşu', 'Uçaklarda L diğer dış ışıkları kontrol eder. Oyun kolu için boş bir düğme seçin.',
+    Object.entries(LANDING_KEYS), s.landingKey, id => { s.landingKey = id; commit(); });
   const inv = toggle(c, 'Burun kontrolünü ters çevir', touch ? 'Çubuğu ileri itmek burnu kaldırır' : 'Yukarı ok / W burnu kaldırır', s.invertPitch, (v) => { s.invertPitch = v; commit(); });
   const atc = 'atc' in s ? toggle(c, 'Otomatik ATC telsizi', 'Kule ve yaklaşma anonsları', s.atc, (v) => { s.atc = v; commit(); }) : null;
   // onboarding (src/ui/tutorial.js): first-flight tutorial per aircraft category, opening key card, contextual hints
@@ -425,6 +430,7 @@ export function openSettings(container) {
   tutReset.addEventListener('click', () => { resetTutorials(); tutReset.textContent = 'Sıfırlandı: her uçak türünün eğitimi bir sonraki uçuşta yeniden başlar.'; tutReset.disabled = true; });
   refreshers.push(() => {
     assist.set(s.assist === false ? 'off' : 'on'); inv.set(s.invertPitch); if (atc) atc.set(s.atc); tut.set(s.tutorial !== false);
+    lamps.set(s.landingMode); lampKey.set(s.landingKey);
     fails.set(s.failures || 'off'); if (tiltSw) tiltSw.set(!!s.tilt);
   });
 
@@ -487,9 +493,10 @@ export function openSettings(container) {
     // (assist is not reset: once turned off it comes back only through its own switch; registered sections keep theirs)
     const D = DEFAULT_SETTINGS;
     s = { ...s, quality: auto, volumes: { ...D.volumes }, muted: D.muted, alerts: { ...D.alerts }, invertPitch: D.invertPitch, atc: D.atc,
+      landingMode: D.landingMode, landingKey: D.landingKey,
       tutorial: D.tutorial, hudMode: null, failures: D.failures, fps: D.fps };
     if (tiltSw && s.tilt) { s.tilt = false; requestTiltSetting(false); }
-    commit();
+    commit(true);
     refreshAll();
   });
 

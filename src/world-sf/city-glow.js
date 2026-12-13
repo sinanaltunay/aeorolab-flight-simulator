@@ -107,12 +107,26 @@ export const CITY_GLOW = /* glsl */`
   // Broken reflections of lights along populated shores. No extra reflection pass.
   if (sfLandA < 1.) {
     vec2 view = (grid - cameraPosition.xz) / max(sfDist,1.);
+    #ifdef AL_MOON
+    // A short, rough reflection of the nearest populated shore. Sample in
+    // world space so highlights follow the waves rather than the camera yaw.
+    float reach = min(sfShoreDistance + 180., 1100.);
+    vec2 ray = reflect(normalize(vSfWorld - cameraPosition), sfWaterN).xz;
+    vec2 bank = grid + ray * reach;
+    float district = textureLod(uDistricts, bank / 128000. + .5, 0.).r;
+    vec2 lights = textureLod(uLamps, bank / 3620., clamp(1. + sfDist * .00042, 1., 4.)).rg;
+    float grazing = smoothstep(.48, .995, dot(view, view));
+    float shore = 1. - smoothstep(75., 950., sfShoreDistance);
+    vec3 tint = vec3(.94,.39,.13) * lights.r + vec3(.45,.64,.95) * lights.g;
+    glow += tint * district * (1.-sfLandA) * grazing * shore * .68;
+    #else
     float coast = texture2D(uDistricts, (grid + view * 680.) / 128000. + .5).r;
     float angle = atan(view.y,view.x);
     float ripple = sfWaterN.x*21. + sfWaterN.z*17.;
     float streak = sin(angle * 311. + ripple) * .5+.5;
     streak *= .74 + .26*sin(angle * 61. + ripple*.24);
     glow += vec3(.61,.25,.081) * coast * (1.-sfLandA) * pow(streak, 9.) * (.13+abs(sfWaterN.z)*3.);
+    #endif
   }
   totalEmissiveRadiance += glow * uNight;
 `;

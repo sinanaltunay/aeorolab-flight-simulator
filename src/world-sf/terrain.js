@@ -1,3 +1,4 @@
+// AeroLab modification: adapt distant detail to the night rendering budget.
 // W1: streaming quadtree terrain of the San Francisco Bay Area (USGS 3DEP 2 m lidar/topobathy + USGS NAIP 1 m imagery).
 // Format: assets/sf/terrain/README.md (built by tools/geo/terrain_build.py + imagery_build.py).
 //  - chunked LOD: each node = 64x64 quads (+ skirts), refined by screen-space geometric error and imagery texel size
@@ -145,6 +146,7 @@ export async function createTerrain(ctx) {
     if (!q) return;
     const te = q.terrainError ?? 1;
     qual.distantError = q.distantError || 0;
+    qual.followBuffer = !!q.pixelBudget;
     qual.geo = te; qual.tex = te;
     qual.imgCap = IMG_DEEPEST + Math.min(0, q.imageryMaxLevel ?? 0);
     qual.maxTex = q.maxImageryTiles ?? (q.imageryMaxLevel <= -2 ? 200 : q.imageryMaxLevel === -1 ? 320 : 520);   // robustness: per-preset/device GPU budget
@@ -168,11 +170,12 @@ export async function createTerrain(ctx) {
   // 1.4 / 0.3 / 0.1 MB to download); all smooth fields sampled with mip-mapping.
   const flat = (r, g, b) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1, THREE.RGBAFormat); t.needsUpdate = true; return t; };
   const depthTex = flat(150, 255, 0);   // ~20 m deep, far from shore
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
   const setupWaves = (t) => {
     t.colorSpace = THREE.NoColorSpace;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.minFilter = THREE.LinearMipmapLinearFilter;
-    t.anisotropy = 8;   // as uploaded before (setQuality's later anisotropy change never reached the GPU copy)
+    t.anisotropy = qual.followBuffer ? Math.min(qual.aniso, maxAniso) : 8;
     return t;
   };
   let lateStarted = false;
@@ -201,7 +204,6 @@ export async function createTerrain(ctx) {
     if (isNetworkError(e)) throw e;
     waveTex = setupWaves(await loadTexture(BASE + 'waves.png'));   // data built before waves_lo.png existed
   }
-  const maxAniso = renderer.capabilities.getMaxAnisotropy();
   const detailTex = flat(128, 128, 128);
   const shared = createTerrainShared({ depthTex, waveTex, detailTex, rootMinX: RX, rootMinZ: RZ });
   waterP.then((bmp) => {
@@ -552,6 +554,7 @@ export async function createTerrain(ctx) {
     return frustum.intersectsBox(box);
   }
 
+  let farError = 0;
   function traverse(n, omni) {
     n.lastUsed = frame;
     const d = distTo(n);
@@ -559,7 +562,7 @@ export async function createTerrain(ctx) {
     if (n.children) {
       const sseG = n.err * K / d;
       const sseT = n.childImg ? (n.size / 512) * K / d : 0;
-      const relax = omni ? (isReady ? 4 : 3) : 1 + (qual.distantError || 0) * Math.min(1, Math.max(0, (d - 1400) / 7000));   // pre-start omni selection: coarse view around the focus
+      const relax = omni ? (isReady ? 4 : 3) : 1 + farError * Math.min(1, Math.max(0, (d - 1400) / 7000));   // pre-start omni selection: coarse view around the focus
       refine = sseG > GEO_PX * qual.geo * relax * (n.L >= 9 ? 2 : 1) || sseT > TEX_PX * qual.tex * relax;
       if (refine && !omni && d > 1200 && !inFrustum(n)) refine = false;
     }
@@ -598,6 +601,10 @@ export async function createTerrain(ctx) {
     cam.updateMatrixWorld();
     camPos.setFromMatrixPosition(cam.matrixWorld);
     const hPx = Math.min(renderer.domElement.clientHeight || renderer.domElement.height || 900, 1200);
+    // Only ease the distant error threshold when rendering fewer pixels.
+    // Preserve the full near-field mesh and the separately streamed runway.
+    const height = Math.max(hPx * .7, renderer.domElement.height || hPx);
+    farError = qual.distantError + (qual.followBuffer ? Math.max(0, hPx / height - 1) * 2 : 0);
     K = hPx / (2 * Math.tan((cam.fov || 60) * Math.PI / 360));
     projScreen.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     frustum.setFromProjectionMatrix(projScreen);

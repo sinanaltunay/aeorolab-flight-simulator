@@ -53,9 +53,9 @@ vec3 visualSky(vec3 dir, vec3 physical) {
   vec3 col;
   #ifdef AL_NIGHT
     // The moon supplies the directional light. A warm horizon is scattered city light.
-    col = vec3(.004,.009,.029) + vec3(.018,.042,.105) * exp(-6. * h)
+    col = vec3(.0035,.008,.026) + vec3(.016,.038,.096) * exp(-6. * h)
       + vec3(.076,.036,.021) * exp(-29. * h);
-    col += vec3(.22,.36,.59) * (0.024 / (.035 + angle)) * exp(-angle * 4.);
+    col += vec3(.22,.36,.59) * (0.017 / (.035 + angle)) * exp(-angle * 4.);
     vec2 p = vec2(atan(dir.z,dir.x), asin(clamp(dir.y,-1.,1.))) * 71.;
     vec2 cell = floor(p);
     float v = sfHash2(cell);
@@ -63,7 +63,7 @@ vec3 visualSky(vec3 dir, vec3 physical) {
     float star = length(fract(p) - (.21 + .58 * offset));
     col += smoothstep(.938,1.,v) * exp(-star*star*162.) * smoothstep(.04,.31,h) * .55;
     float maria = texture2D(uWeather, dir.xz * 8.).r;
-    col += (1. - smoothstep(.012,.014,angle)) * vec3(1.3,1.55,1.9) * (.4 + maria);
+    col += (1. - smoothstep(.012,.014,angle)) * vec3(1.05,1.25,1.55) * (.4 + maria);
   #elif defined(AL_TWILIGHT)
     vec3 deep = vec3(.009,.021,.085);
     col = mix(deep, vec3(.042,.103,.252), exp(-6.*h));
@@ -104,7 +104,7 @@ vec3 visualSky(vec3 dir, vec3 physical) {
     float fade = smoothstep(.006,.09,abs(dir.y)) * smoothstep(0.,430.,abs(gap));
     #ifdef AL_NIGHT
       vec3 clouds = mix(vec3(.009,.015,.036),vec3(.042,.069,.14),rim);
-      clouds += vec3(.16,.21,.28)*facing*rim;
+      clouds += vec3(.12,.16,.21)*facing*rim;
       fade *= .68;
     #elif defined(AL_TWILIGHT)
       vec3 clouds = mix(vec3(.014,.019,.056),vec3(.115,.078,.156),rim);

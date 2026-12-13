@@ -1,3 +1,4 @@
+// AeroLab modification: night water highlights and shore reflections.
 // W1: terrain + water material. A MeshStandardMaterial per tile (so three's lights, SunLight cascades, environment
 // map, log depth and the aerial-perspective chunk all apply) patched with onBeforeCompile:
 //   - diffuse = aerial photo (alpha = land coverage); water where alpha -> 0 (bay, ocean, lakes)
@@ -108,6 +109,7 @@ varying vec2 vSfUv;
 varying vec3 vSfWorld;
 float sfLandA;
 float sfShore;
+float sfShoreDistance;
 float sfDist;
 vec3 sfWaterN;
 const mat2 SF_R1 = mat2(0.8776, 0.4794, -0.4794, 0.8776);
@@ -176,6 +178,7 @@ const FRAG_MAP = /* glsl */`
   vec3 wcol = vec3(0.0);
   float sfDbg = 0.0;
   sfShore = 0.0;
+  sfShoreDistance = 2000.0;
   sfWaterN = vec3(0.0, 1.0, 0.0);
   vec2 sfGx = dFdx(vSfWorld.xz), sfGy = dFdy(vSfWorld.xz);   // in uniform control flow (see sfWaveSlope)
   if (sfLandA < 1.0 || uDebug > 0.5) {
@@ -183,6 +186,7 @@ const FRAG_MAP = /* glsl */`
     vec2 dEnc = textureGrad(uDepthTex, dUv, sfGx * uDepthXform.xy, sfGy * uDepthXform.xy).rg;
     float depth = dEnc.r * dEnc.r * 60.0;
     float shoreDist = dEnc.g * dEnc.g * 2000.0;              // global distance to shore (m), smooth at 32 m/texel
+    sfShoreDistance = shoreDist;
     sfShore = smoothstep(160.0, 0.0, shoreDist) * (1.0 - a);
     // Pacific side: west of the SF/Peninsula coast south of Lands End, west of the bridge in the Golden Gate strait
     float coastX = vSfWorld.z > -21200.0 ? -11100.0 : -9700.0;
@@ -225,6 +229,10 @@ const FRAG_ROUGH = /* glsl */`
 float roughnessFactor = roughness;
 {
   float wr = mix(0.05, 0.24, smoothstep(200.0, 7000.0, sfDist));
+  #ifdef AL_MOON
+    // Widen the lunar highlight as individual ripples become subpixel.
+    wr = mix(.095, .245, smoothstep(80., 4900., sfDist));
+  #endif
   roughnessFactor = mix(wr, roughness, sfLandA);
 }
 `;
@@ -245,7 +253,14 @@ material.specularF90 = mix(1.0, uLandSpec, sfLandA);
 
 // three's lights_fragment_begin with the baked terrain sun visibility applied to the sun (and directional) lights only
 const LIGHTS_BEGIN_SUNVIS = THREE.ShaderChunk.lights_fragment_begin
-  .replace('getSunLightInfo( sunLight, directLight );', 'getSunLightInfo( sunLight, directLight );\n\t\tdirectLight.color *= mix( 1.0, vSunVis, uSunVisOn );')
+  .replace('getSunLightInfo( sunLight, directLight );', `getSunLightInfo( sunLight, directLight );
+    directLight.color *= mix( 1.0, vSunVis, uSunVisOn );
+    #ifdef AL_MOON
+      // The environment already contains the moon. Limit the second, punctual
+      // glint on water without dimming the reflected sky or aircraft beam.
+      directLight.color *= mix(.14, 1., sfLandA);
+    #endif
+  `)
   .replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n\t\tdirectLight.color *= mix( 1.0, vSunVis, uSunVisOn );');
 
 let _id = 0;
@@ -272,6 +287,7 @@ export function createTerrainMaterial(shared, tile) {
   m.name = 'sf-terrain';
   m.defines = { SF_WATER: terrainMaterialState.water };
   if (shared.uNight) m.defines.AL_CITY = 1;
+  if (shared.uNight?.value === 1) m.defines.AL_MOON = 1;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, shared, tile);
     sh.vertexShader = sh.vertexShader

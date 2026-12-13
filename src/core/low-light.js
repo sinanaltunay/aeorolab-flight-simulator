@@ -23,7 +23,15 @@ export function lowLightQuality(base, name) {
       q.shadowSingleCascade = economical || darkness === 1;
       q.shadowMapSize = Math.min(q.shadowMapSize, economical ? 1024 : 2048);
     }
-    if (economical && darkness === 1) q.shadows = false;
+    if (darkness === 1) {
+      if (economical) {
+        q.shadows = false;
+        q.pixelBudget = q.id === 'medium' ? 1800000 : 1350000;
+        q.anisotropy = Math.min(q.anisotropy, 2);
+      } else if (!ultra) {
+        q.shadowMapSize = Math.min(q.shadowMapSize, 1536);
+      }
+    }
   }
   if (economical) q.pixelRatioMax = Math.min(q.pixelRatioMax, 1);
   return q;

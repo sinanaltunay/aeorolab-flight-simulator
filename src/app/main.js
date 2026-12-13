@@ -20,7 +20,9 @@ import { BRIDGES } from '../ui/baymap.js';
 import { AIRPORTS, AIRPORT_ORDER, TIPS, TOUCH_TIPS } from '../ui/data.js';
 import { TOWERS } from '../ui/camera.js';
 import { setNavData } from '../avionics/nav.js';
-import { loadSettings } from '../core/settings.js';
+import { loadSettings, setSessionQuality } from '../core/settings.js';
+import { createResolutionController, pixelLimits } from './resolution.js';
+import { createLandingLights } from './landing-lights.js';
 import { lowLightQuality, finishAirframe } from '../core/low-light.js';
 import { QUALITY, isQuality, resolveQuality, lowerQuality, setQualityCap } from '../core/quality.js';
 import { queryNumber } from '../core/url-params.js';   // every numeric ?switch is read clamped (a link can carry any text)
@@ -46,13 +48,12 @@ await runDeviceGate(uiRoot);
 
 // ---- settings / quality ----
 let settings = loadSettings();
-if (isQuality(params.get('quality'))) settings.quality = params.get('quality');   // ?quality=low|medium|high|ultra
 // robustness hook: a flight saved before a graphics failure (?resume=1 reload, or this tab died mid-flight)
 let resume = readResume(params);
 if (resume && resume.crash) {   // the previous page of this tab died without unloading: treat it as a GPU failure too
   if (noteGpuFailure() >= 3) resume = null;   // it keeps dying: start normally (menu / direct link) instead
   else {
-    const lower = lowerQuality(settings.quality) || 'low'; settings.quality = lower;
+    const lower = lowerQuality(settings.quality) || 'low'; settings.quality = lower; setSessionQuality(lower);
     if (detectDevice().kind !== 'desktop') setQualityCap(lower);   // a lasting cap only where memory kills are real (phones/tablets)
   }
 }
@@ -69,16 +70,14 @@ Object.assign(mapHooks, { BRIDGES, AIRPORTS, AIRPORT_ORDER, TIPS, TOUCH_TIPS, TO
 const renderer = new THREE.WebGLRenderer({ antialias: quality.antialias, logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
 // Dynamic resolution: start at min(display pixel ratio, preset cap) and step down when the frame rate drops
 // (weak GPUs, Retina over downtown), stepping back up after a sustained smooth period. ?pr=<n> pins it.
-let maxPixelRatio, minPixelRatio;
+const pinnedRatio = queryNumber(params, 'pr', null, .25, 3);
+let resolution, pixelRatio;
 function pixelRatioLimits() {
-  // (?pr=0 / abc / -1 left a 0 × 0 or 300 × 150 canvas, ?pr=100 a canvas no GPU can hold: clamped to 0.25–3, not a number → ignored)
-  const pinned = queryNumber(params, 'pr', null, 0.25, 3);
-  maxPixelRatio = pinned ?? Math.min(window.devicePixelRatio, quality.pixelRatioMax);
-  // floor: 60 % of the start, at least 0.6, or the preset's own floor (quality.js pixelRatioMin: software rasterizers 0.5)
-  minPixelRatio = pinned ?? Math.min(maxPixelRatio, Math.max(quality.pixelRatioMin ?? 0.6, maxPixelRatio * 0.6));
+  const limits = pixelLimits(quality, window.innerWidth, window.innerHeight, window.devicePixelRatio, pinnedRatio);
+  resolution = createResolutionController(limits, !!quality.pixelBudget);
+  pixelRatio = limits.max;
 }
 pixelRatioLimits();
-let pixelRatio = maxPixelRatio;
 renderer.setPixelRatio(pixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -104,7 +103,10 @@ function onResize() {
   if (!(w > 1 && h > 1)) return;   // robustness: transient 0-size viewports (iOS rotation, hidden tabs) keep the last size
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  renderer.setSize(w, h);
+  pixelRatioLimits();
+  renderer.setDrawingBufferSize(w, h, pixelRatio);
+  renderer.domElement.style.width = w + 'px';
+  renderer.domElement.style.height = h + 'px';
 }
 window.addEventListener('resize', onResize);
 // iOS / iPadOS report the new size late after a rotation: measure again once the viewport has settled
@@ -119,6 +121,8 @@ loader.gltf.register(() => gpu.plugin());
 if (quality.deviceClass === 'phone' || quality.deviceClass === 'tablet') loader.draco.setWorkerLimit(2);   // fewer Draco WASM heaps on mobile
 const input = createInput(window);
 registerControllerSettings(input);
+input.setLandingKey(settings.landingKey);
+const landingLights = createLandingLights();
 const audio = createAudioSystem({ camera });
 const hud = createHUD(hudRoot, null);
 // onboarding hook (src/ui/tutorial.js): first-flight tutorial / key card / hints; "Eğitimi yeniden başlat" resets the flight
@@ -127,6 +131,7 @@ const onboarding = createOnboarding(hudRoot, { input, hud, restart: () => { if (
 const state = { world: null, def: null, rig: null, flight: null, displays: [], paused: false, hudVisible: true, helpVisible: false, crashTimer: 0, spawn: null, userMuted: false,
   standIn: null, upgrade: null, warming: false, texQueue: [] };
 state.input = input;
+state.landingLights = landingLights;
 state.onboarding = onboarding;   // test hook
 window.__game = state;
 // navigation hook: one route for the session (kept across resets and aircraft changes; the flight model flies it with
@@ -675,6 +680,7 @@ function resetFlight() {
   const s = state.spawn;
   if (state.mission) state.mission.resetFlight();   // missions hook: the mission's start state, objectives and failures
   else state.flight.reset({ x: s.x, z: s.z, heading: s.heading, altitude: s.altitude, speed: s.altitude ? (s.hover && state.def.spec.category === 'helicopter' ? 0 : state.def.spec.spawnSpeed) : undefined }, state.world);
+  landingLights.reset();
   if (landing) landing.reset();
   if (ffc) ffc.onReset();   // free-flight challenges hook: running runs end silently
   state.crashTimer = 0;
@@ -713,6 +719,16 @@ gpu = createGpuGuard({
 state.gpu = gpu;
 const SYSTEM_ACTIONS = ['gear', 'flapsDown', 'flapsUp', 'speedbrake', 'reverser', 'canopy', 'lights', 'autopilot'];
 for (const a of SYSTEM_ACTIONS) input.on(a, () => { if (state.flight && state.flight.command) state.flight.command(a); });
+function toggleLandingLights() {
+  if (!state.flight || !state.world) return;
+  landingLights.update(state.flight, state.world, settings.landingMode);
+  const on = landingLights.toggle();
+  const status = settings.landingMode === 'manual' ? 'Manuel' : landingLights.overridden ? 'Geçici seçim' : 'Otomatik';
+  hud.showMessage(`İniş farları ${on ? 'açık' : 'kapalı'} · ${status}`, 1600);
+}
+input.on('landingLights', toggleLandingLights);
+// L has always switched the helicopter's combined taxi/landing lamp.
+input.on('lights', () => { if (state.def?.spec.category === 'helicopter') toggleLandingLights(); });
 input.on('autopilot', () => { if (audio.acknowledge) audio.acknowledge(); });   // silences an AP-disconnect alert (the causing press is ignored by audio)
 input.on('camera', () => hud.showMessage(`Kamera: ${cameraRig.next()}`, 1000));
 input.on('cameraPrev', () => hud.showMessage(`Kamera: ${cameraRig.prev()}`, 1000));
@@ -896,7 +912,10 @@ function simulate(dt, t0) {
       if (state.crashTimer > 0 && (state.crashTimer -= dt) <= 0) resetFlight();
     }
     syncRig();
-    const vis = flight.getVisualState();
+    const raw = flight.getVisualState();
+    // The helicopter shares its light object with the simulation. Give the rig
+    // its own presentation state, including during full-model LOD replay.
+    const vis = { ...raw, lights: { ...raw.lights, landing: landingLights.update(flight, world, settings.landingMode) } };
     const rdt = state.warming ? 0 : dt;   // pre-warm frames place aircraft and camera without advancing their animations
     rig.update(rdt, vis);
     keepLightCount(rig);
@@ -945,7 +964,6 @@ function setQualityLive(q, message) {
   const shadowsChanged = q.shadows !== quality.shadows;
   quality = q;
   pixelRatioLimits();
-  pixelRatio = Math.min(Math.max(pixelRatio, minPixelRatio), maxPixelRatio);
   renderer.setPixelRatio(pixelRatio);
   renderer.shadowMap.needsUpdate = true;   // (a new map size / range while the picture is still: frame pacing)
   if (shadowsChanged) {
@@ -960,6 +978,7 @@ function setQualityLive(q, message) {
 let appliedQualityId = settings.quality;
 function applySettings(next) {
   settings = next;
+  input.setLandingKey(settings.landingKey);
   // only a changed choice moves the quality (a budget step-down stays until the player picks a preset)
   if (settings.quality !== appliedQualityId && isQuality(settings.quality)) { appliedQualityId = settings.quality; setQualityLive(flightQuality(settings.quality)); }
   if (audio.setVolumes) audio.setVolumes(settings.volumes);
@@ -970,47 +989,16 @@ window.addEventListener('gokyuzu:settings', (e) => applySettings(e.detail));
 Object.assign(state, { settings, quality });
 if (audio.setVolumes) audio.setVolumes(settings.volumes);
 
-// Dynamic resolution, judged on 1 s windows of flight frames against the rate the pacer aims at (30 on phones, the
-// display's rate on desktops): fewer pixels when the frames come too slowly although the main thread is not the reason
-// (GPU / compositor bound: WebGL calls are queued, so a GPU-bound frame shows as late frames, not as main-thread time),
-// more again after a sustained smooth period. Never for a CPU-bound device (the frame's main-thread work takes half the
-// budget: fewer pixels would only blur the picture) or a window with a streaming / shader-compile hitch (> 50 ms).
-// A drop that buys nothing is undone: the fps of the window that started the first drop from full resolution is kept;
-// after DROP_JUDGE_S at the floor, frames still slower than DROP_GAIN × that fps mean the device is not limited by its pixels
-// (30 % of the Intel iGPU sessions on low sat at 0.6 at 45 fps, full resolution gives 60): back to full resolution and no
-// further drops in this page.
-const DROP_JUDGE_S = 20, DROP_GAIN = 1.15;
-let smoothFor = 0, sinceDrop = 99, fpsBeforeDrop = 0, floorSecs = 0, floorFrames = 0, dropsOff = false;
+// Ignore warm-up, paused and parked frames. Never scale flight time or the UI.
 function adaptResolution(fps, span, cpuMs, target, hitch) {
-  if (!state.flight || maxPixelRatio === minPixelRatio) return;
-  if (!state.readyAt || performance.now() - state.readyAt < 6000 || hitch || !(target > 0)) { smoothFor = 0; return; }
-  sinceDrop += span;
-  const budget = 1000 / target;
-  if (fpsBeforeDrop && !dropsOff && pixelRatio <= minPixelRatio + 1e-6) {
-    floorSecs += span; floorFrames += fps * span;
-    if (floorSecs >= DROP_JUDGE_S) {
-      if (floorFrames / floorSecs < fpsBeforeDrop * DROP_GAIN) {
-        dropsOff = true;
-        pixelRatio = maxPixelRatio;
-        renderer.setPixelRatio(pixelRatio);
-        smoothFor = 0;
-        state.pixelRatio = pixelRatio;
-        return;
-      }
-      fpsBeforeDrop = 0;   // it helped: keep adapting as before
-    }
-  } else { floorSecs = 0; floorFrames = 0; }
-  if (!dropsOff && fps < target * 0.83 && cpuMs < budget * 0.5 && pixelRatio > minPixelRatio) {
-    if (pixelRatio >= maxPixelRatio - 1e-6 && !fpsBeforeDrop) fpsBeforeDrop = fps;
-    pixelRatio = Math.max(minPixelRatio, pixelRatio - 0.15);
+  if (!state.flight || !state.readyAt || performance.now() - state.readyAt < 6000) return;
+  const next = resolution.sample(pixelRatio, fps, span, cpuMs, target, hitch);
+  if (next !== pixelRatio) {
+    pixelRatio = next;
     renderer.setPixelRatio(pixelRatio);
-    smoothFor = 0; sinceDrop = 0;
-  } else if (fps > target * 0.975 && pixelRatio < maxPixelRatio) {
-    smoothFor += span;
-    if (smoothFor > 8 && sinceDrop > 20) { pixelRatio = Math.min(maxPixelRatio, pixelRatio + 0.1); renderer.setPixelRatio(pixelRatio); smoothFor = 0; }
-  } else smoothFor = 0;
+  }
   state.pixelRatio = pixelRatio;
-  state.resolution = { fpsBeforeDrop, floorSecs, dropsOff };   // test hook
+  state.resolution = resolution.status;
 }
 
 // Build stamp (dist/build.json, written by the publish build): a clear ribbon on staging so it is never mistaken for live.

@@ -164,7 +164,7 @@ export async function createEnvironment(ctx) {
   // depth-only atlas, a real single cascade on 1-cascade presets, the far cascade every second frame (environment-shadows.js)
   const shadowEco = createShadowEconomy(renderer, sun);
   // weak hemisphere fill for non-PBR (Lambert/Phong) materials, which ignore scene.environment
-  const hemi = new THREE.HemisphereLight(new THREE.Color(ambient[0] * 1.6, ambient[1] * 1.7, ambient[2] * 2.1), new THREE.Color(0.18, 0.17, 0.15), 0.15);
+  const hemi = new THREE.HemisphereLight(new THREE.Color(ambient[0] * 1.6, ambient[1] * 1.7, ambient[2] * 2.1), new THREE.Color(0.18, 0.17, 0.15), night ? 0.125 : 0.15);
   hemi.name = 'sf-hemi';
   scene.add(hemi);
 

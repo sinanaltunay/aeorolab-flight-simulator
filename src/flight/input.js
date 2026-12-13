@@ -24,6 +24,7 @@
 // No DOM access beyond addEventListener on `target`: safe to construct in Node with target = null.
 // AeroLab modification: calibrated standard and raw HID mappings.
 import { analogButton, axisInput, gamepadProfile, loadGamepadProfile, profileKey } from './gamepad-profile.js';
+import { LANDING_KEYS } from '../core/settings.js';
 import { IS_MAC } from '../core/platform.js';
 import { CAMERA_ORDER, CAMERA_NAMES, CAMERA_KEY_MOD, cameraForDigit } from '../ui/camera-modes.js';   // direct camera keys
 
@@ -63,7 +64,7 @@ const ACTION_KEYS = {
   Tab: 'menu',
 };
 
-const PAD_ACTIONS = ['flapsDown', 'flapsUp', 'camera', 'reset', 'pause', 'reverser', 'view', 'gear', 'speedbrake', 'autopilot', 'hud', 'help'];
+const PAD_ACTIONS = ['flapsDown', 'flapsUp', 'camera', 'reset', 'pause', 'reverser', 'view', 'gear', 'speedbrake', 'autopilot', 'hud', 'help', 'landingLights'];
 
 const DIGITS = {};
 for (let i = 0; i <= 9; i++) { DIGITS[`Digit${i}`] = i; DIGITS[`Numpad${i}`] = i; }
@@ -113,6 +114,7 @@ export function createInput(target = globalThis.window) {
   const touch = { pitch: 0, roll: 0, yaw: 0, brake: 0 };   // touch source: absolute axes (src/ui/touch.js)
   let touchMode = false;
   let lastKind = 'kb';
+  let landingKey = 'none';
 
   const fire = (action, arg) => {
     for (const cb of handlers[action] || []) { try { cb(arg); } catch (e) { console.error(e); } }
@@ -144,14 +146,19 @@ export function createInput(target = globalThis.window) {
     if (e.metaKey) return;          // leave Cmd shortcuts to the browser / OS
     const t = e.target;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''))) return;
-    const code = pressedAs.get(e.code) || logicalCode(e);
+    // Shift and (on macOS) Ctrl are continuous throttle inputs. Holding
+    // either must not divert the landing-light chord to L or K.
+    const landing = landingKey !== 'none' &&
+      landingKey === (e.altKey ? 'Alt+' : '') + e.code;
+    const code = pressedAs.get(e.code) || (landing ? 'LandingLights' : logicalCode(e));
     const isHelpKey = e.key === '?';
-    if (HANDLED.has(code) || isHelpKey) e.preventDefault();
+    if (code === 'LandingLights' || HANDLED.has(code) || isHelpKey) e.preventDefault();
     const fresh = !down.has(code);
     down.add(code);
     pressedAs.set(e.code, code);
     if (e.repeat || !fresh) return;
     if (e.isTrusted !== false) lastKind = 'kb';   // (synthetic presses from on-screen buttons do not count)
+    if (code === 'LandingLights') { fire('landingLights'); return; }
     // afterburner detent: a new press at the detent passes through it
     if (detent != null && Math.abs(state.throttle - detent) < 1e-6) {
       if (AXES.throttleUp.includes(code)) abArmed = true;
@@ -383,7 +390,8 @@ export function createInput(target = globalThis.window) {
       add('I', 'Acil durum: yangında motoru kapat + söndür · takım inmezse alternatif indirme · APU · motoru yeniden çalıştır');
     }
     add('B / Boşluk', heli ? 'Tekerlek freni' : 'Fren (basılı tut)');
-    add('L', 'Işıklar');
+    add('L', heli ? 'İniş farları' : 'Diğer dış ışıklar');
+    if (landingKey !== 'none') add(LANDING_KEYS[landingKey], 'İniş farlarını aç / kapat');
     add('C  ·  , / .', 'Kamera değiştir (önceki / sonraki)');
     add(`${CAMERA_KEY_MOD} + 1 … ${CAMERA_ORDER.length}`, `Kameraya doğrudan geç: ${CAMERA_ORDER.map((id, i) => `${i + 1} ${CAMERA_NAMES[id]}`).join(' · ')}`);
     add(`${CAMERA_KEY_MOD} + ${CAMERA_ORDER.indexOf('birdseye') + 1}`, 'Kuşbakışında tekrar bas: kuzey / uçuş yönü yukarıda · tekerlek: yükseklik · sürükle: kaydır · çift tık: ortala');
@@ -418,6 +426,11 @@ export function createInput(target = globalThis.window) {
     },
     /** Put the lever at v (0..1), e.g. to match the flight model after a reset. */
     setThrottle(v) { setLever(v); },
+    setLandingKey(key) {
+      if (key === landingKey || !Object.hasOwn(LANDING_KEYS, key)) return;
+      landingKey = key;
+      buildBindings();
+    },
     get gamepadConnected() { return !!currentPad; },
     get currentPad() { return currentPad; },
     get padProfile() { return profile; },
