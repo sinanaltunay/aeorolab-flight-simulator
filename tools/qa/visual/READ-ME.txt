@@ -1,0 +1,33 @@
+AeroLab Visual Leap 1.0    /    San Francisco Bay
+
+1. Extract the whole folder. Keep it separate from your simulator checkout.
+2. Open Terminal or PowerShell in the extracted folder. Use Node.js 22 or 24.
+3. Supply the path to the installation that already has your official assets.
+   You can drag the folder onto the terminal to insert its path.
+
+   node preview.mjs "/path/to/aeorolab-flight-simulator"
+
+4. Open http://127.0.0.1:3041/review.html and choose a flight.
+   Press Ctrl+C in the terminal to stop the local server.
+
+No package install, worktree changes, server login or additional scenery required.
+The server reads your existing assets and serves the preview only on loopback.
+The review file also opens offline for picture comparisons without a running server.
+
+For the M1 Air start with Medium in a 1280 by 720 window. Use Low if needed.
+For the RTX 3060 use High at 1920 by 1080, then compare Ultra. Verify the browser
+is actually using the discrete GPU. These recommendations await hardware testing.
+For each device, hold the same camera, route, resolution and graphics preset for
+both flights. Watch actual render dimensions, draw calls and estimated memory.
+Warm up for one minute, fly for five minutes, then repeat in reverse order.
+Compare sustained FPS and frame times. 30 FPS needs 33.3 ms, 60 FPS needs 16.7 ms.
+The diagnostic panel estimates WebGL allocations, not total physical GPU usage.
+
+The simulator menu offers Atmosfer alongside the existing map choices.
+Klasik restores the original environment. The menu also keeps earlier research
+presets. Street lights are inferred, the moon and stars are illustrative, and
+the lighting is static. For entertainment only. Do not use for real navigation.
+
+Gökyüzü and AeroLab · Includes Three.js and its decoders.
+© OpenStreetMap contributors · DataSF · USGS · See LICENSE, NOTICE, data/README.md
+and the simulator's Künye credits. The peninsula field is under ODbL 1.0.

@@ -1,0 +1,99 @@
+{
+  "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "quality": "low",
+  "city": {
+    "loaded": 28,
+    "visible": 17,
+    "tris": 295311,
+    "queued": 0,
+    "active": 0,
+    "aborted": 0,
+    "speed": 0,
+    "ringS": 0,
+    "trees": {
+      "tiles": 4,
+      "instances": 0,
+      "near": "loaded",
+      "instMB": 0.3
+    }
+  },
+  "canvasSize": [
+    1152,
+    648
+  ],
+  "lightField": 1,
+  "pose": [
+    -1480.473919799926,
+    610.4178960446663,
+    -14446.352535559838,
+    0.011777100621799192,
+    0.17363576029710567,
+    -0.0020766205941416213,
+    0.9847373306084715,
+    58.639805029154516
+  ],
+  "aircraft": "a320neo",
+  "paused": true,
+  "spawn": "AIR-CITY",
+  "sun": [
+    -0.6643051034394716,
+    0.29237170472273677,
+    -0.6879080722173522
+  ],
+  "color": [
+    0.10757565382538815,
+    0.15185550708520207,
+    0.2378008251748115
+  ],
+  "exposure": 1.12,
+  "haze": 0.96,
+  "terrain": {
+    "selected": 46,
+    "loaded": 69,
+    "textures": 43,
+    "inflight": 0,
+    "pending": 0,
+    "pinned": 14,
+    "pinSeconds": 32.58
+  },
+  "diagnostics": "FPS 0.2 · Ort. 0.4\nSon kare aralığı 4683.2 ms\nÇizim çağrısı 233 · Üçgen 553607\nDüşük · 1152×648 · DPR 1.00\nGölge kapalı · Arazi hata çarpanı 3.5\nWebGL tahmini 474 MiB · Dokular 407 MiB\nJS yığını 228 MiB",
+  "frames": [
+    {
+      "ms": 5530.8,
+      "calls": 232,
+      "triangles": 553605
+    },
+    {
+      "ms": 4341,
+      "calls": 232,
+      "triangles": 553605
+    },
+    {
+      "ms": 3638.6,
+      "calls": 232,
+      "triangles": 553605
+    },
+    {
+      "ms": 4549.9,
+      "calls": 233,
+      "triangles": 553607
+    },
+    {
+      "ms": 4361.6,
+      "calls": 234,
+      "triangles": 573362
+    }
+  ],
+  "flightAdvance": 14.861833332676019,
+  "loadMs": 98076,
+  "query": "?map=sf&aircraft=a320neo&spawn=AIR-CITY&quality=low&pr=1&diagnostics=1&telemetry=0&pace=0&swnotice=0&ffc=0&atmosphere=night&prewarm=0",
+  "errors": [],
+  "aborted": [
+    "net::ERR_ABORTED http://localhost:3000/assets/sf/airports/kngz_buildings.glb?v=9a13daf4b9",
+    "net::ERR_ABORTED http://localhost:3000/assets/aircraft/f22/f22_lod.glb?v=5a5d681b8f",
+    "net::ERR_ABORTED http://localhost:3000/assets/aircraft/a320neo/a320neo_lod.glb?v=696226590b",
+    "net::ERR_ABORTED http://localhost:3000/assets/aircraft/b737/b737_lod.glb?v=4413ca6777"
+  ],
+  "duringFlight": 4,
+  "settle": true
+}

@@ -141,7 +141,8 @@ diffuseColor.rgb *= cityAlb.rgb * cityTint;`)
 if (uCityNight > 0.0 && cityMat.b > 0.05) {
   float cell = cityHash(floor(vFacade * vec2(2.0, 4.0)) + vSeed * 91.7);
   float on = step(cell, cityMat.b * 0.7) * uCityNight;
-  totalEmissiveRadiance += on * vec3(1.0, 0.78, 0.5) * 1.6 * cityAlb.rgb * 4.0;
+  vec3 lamp = mix(vec3(1., .53, .19), vec3(.57, .84, 1.), step(.68, cityHash(vec2(vSeed, 9.))));
+  totalEmissiveRadiance += on * lamp * (cityAlb.rgb * 4. + .44);
 }`);
   };
   material.customProgramCacheKey = () => (far ? 'city_atlas_far_v1' : 'city_atlas_v1');

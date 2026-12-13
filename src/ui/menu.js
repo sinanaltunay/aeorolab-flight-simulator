@@ -312,6 +312,9 @@ const CSS = `
 .gkm-sp-hdg { display: flex; align-items: center; gap: calc(5 * var(--u1)); font: 600 calc(11.5 * var(--u1)) var(--gk-mono); color: var(--gk-dim); }
 .gkm-sp-hdg i { display: block; width: calc(14 * var(--u1)); height: calc(14 * var(--u1)); border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25); position: relative; }
 .gkm-sp-hdg i::after { content: ""; position: absolute; left: 50%; top: 8%; width: 1.5px; height: 46%; margin-left: -.75px; background: var(--gk-orange-2); border-radius: 2px; }
+.gkm-lighting { display: flex; align-items: center; gap: 9px; padding: 6px 10px; margin-bottom: 9px; border: 1px solid #ffffff20; border-radius: 10px; color: var(--gk-dim); font: 650 13px var(--gk-sans); }
+.gkm-lighting select { flex: 1; min-width: 0; text-align: right; cursor: pointer; font: inherit; color-scheme: dark; color: #ffddbd; border: none; background: transparent; }
+.gkm-lighting option { background: #121d2b; color: white; }
 .gkm-maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 72px), 1fr)); gap: 4px; padding: 3px; margin-bottom: max(8px, calc(12 * var(--u1))); border-radius: 12px; background: rgba(255, 255, 255, .06); }
 .gkm-maps button { padding: max(6px, calc(7 * var(--u1))) 4px; border: 0; border-radius: 9px; background: none; cursor: pointer; color: var(--gk-dim) !important; font: 700 max(12px, calc(12.5 * var(--u1))) var(--gk-sans) !important; }
 .gkm-maps [aria-checked=true] { color: #ffe2d2 !important; background: rgba(255, 107, 61, .24); box-shadow: inset 0 0 0 1px rgba(255, 130, 80, .5); }
@@ -595,6 +598,19 @@ export function createMenu(container, { aircraft = [], spawns = [], maps = null 
       seg.setAttribute('aria-label', 'Harita');
       for (const m of maps.list) { const b = el('button', null, seg, m.name); b.type = 'button'; b.setAttribute('role', 'radio'); b.onclick = () => switchMap(m.id); }
     }
+    const skyLabel = el('label', 'gkm-lighting', top, 'Atmosfer');
+    const sky = el('select', null, skyLabel);
+    const skies = [['', 'Klasik'], ['golden', 'Altın saat'], ['ember', 'Gün batımı'], ['twilight', 'Mavi saat'], ['night', 'Gece'],
+      ['daylight', 'Gündüz'], ['sunrise', 'Gün doğumu'], ['sunset', 'Gün batımı · 2.0']];
+    for (const [value, label] of skies) el('option', null, sky, label).value = value;
+    const selectedSky = new URLSearchParams(location.search).get('atmosphere');
+    if (skies.some(([id]) => id === selectedSky)) sky.value = selectedSky;
+    sky.onchange = () => {
+      const url = new URL(location.href);
+      if (sky.value) url.searchParams.set('atmosphere', sky.value);
+      else url.searchParams.delete('atmosphere');
+      history.replaceState(history.state, '', url);
+    };
     const sh = el('div', 'gkm-h', top);
     el('span', null, sh, 'Başlangıç noktası');
     const selLabel = el('div', 'gkm-sel', top, '');

@@ -6,6 +6,7 @@ import { ATMO, sunTransmittance, createSkyLUT, SKY_LUT_SAMPLE, atmoGLSL, patchAe
 import { NOISE_GLSL, CLOUD_GLSL, createCloudLayer } from './environment-clouds.js';
 import { createFogBank, loadBankHeight } from './environment-fogbank.js';
 // AeroLab: opt-in, static WebGL atmosphere study. Omit the preset to keep Foundation tuning.
+import { nightAmount } from '../core/low-light.js';
 import { atmospherePreset } from './atmosphere-presets.js';
 import { createShadowEconomy } from './environment-shadows.js';
 
@@ -17,6 +18,9 @@ export async function createEnvironment(ctx) {
   const q = new URLSearchParams(location.search);
   const num = (k, d) => (q.has(k) && q.get(k) !== '' && !Number.isNaN(+q.get(k)) ? +q.get(k) : d);
   const preset = atmospherePreset(q);
+  const night = preset?.name === 'night';
+  ctx.nightAmount = nightAmount(preset?.name);
+  const visual = ctx.nightAmount ? await import('./visual-sky.js') : null;
   const sunEl = (preset?.sunEl ?? num('sunEl', 20)) * D2R;
   const sunAz = (preset?.sunAz ?? num('sunAz', 255)) * D2R;
   const haze = preset?.haze ?? num('haze', 0.85);
@@ -39,7 +43,7 @@ export async function createEnvironment(ctx) {
   if (preset) {
     for (let i = 0; i < 3; i++) ambient[i] *= preset.filter[i];
   }
-  patchAerialPerspective({ sunDir: sunDirection, sunColor: sunRGB, ambient, upperSun });
+  patchAerialPerspective({ sunDir: sunDirection, sunColor: sunRGB, ambient, upperSun, nightAmount: ctx.nightAmount });
   // THREE.Fog as a parameter block for the patched chunks: near = haze multiplier, far = time (s)
   scene.fog = new THREE.Fog(0x000000, haze, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -59,8 +63,10 @@ export async function createEnvironment(ctx) {
     uSunE: { value: new THREE.Vector3(...sunRGB) }, uAmb: { value: new THREE.Vector3(...ambient) },
     uCamPos: { value: new THREE.Vector3() }, uBank: { value: new THREE.Vector2() },
   };
+  if (visual) skyUniforms.uWeather = { value: visual.weatherTexture() };
   const skyMat = new THREE.ShaderMaterial({
     name: 'sf-sky',
+    defines: visual ? { AL_SKY: 1, AL_NIGHT: night, AL_TWILIGHT: preset.name === 'twilight', AL_GOLDEN: preset.name === 'golden' } : {},
     uniforms: skyUniforms,
     vertexShader: /* glsl */`
       #include <common>
@@ -81,11 +87,14 @@ export async function createEnvironment(ctx) {
       ${SKY_LUT_SAMPLE}
       uniform vec2 uBank;
       ${NOISE_GLSL}
-      ${CLOUD_GLSL}
+      ${visual?.VISUAL_SKY ?? CLOUD_GLSL}
       void main() {
         #include <logdepthbuf_fragment>
         vec3 dir = normalize(vDir);
         vec3 col = sampleSkyLUT(uLut, dir, uSunDir, uCamH);
+        #ifdef AL_SKY
+          col = visualSky(dir, col);
+        #else
         float r = ATM_RG + max(uCamH, 1.0);
         float horizon = -acos(clamp(ATM_RG / r, -1.0, 1.0));
         float el = asin(clamp(dir.y, -1.0, 1.0));
@@ -97,6 +106,7 @@ export async function createEnvironment(ctx) {
           float limb = 1.0 - 0.6 * (1.0 - sqrt(max(1.0 - x * x, 0.0)));
           col += uSunDisk * limb * (1.0 - smoothstep(0.85, 1.3, d / sunR));
         }
+        #endif
         if (uBank.x > 0.001) {
           float tExit = dir.y > 1e-3 ? uBank.y / dir.y : 1e9;
           col = mix(col, uSunE * 0.06 + uAmb * 1.5, (1.0 - exp(-0.022 * tExit)) * uBank.x);
@@ -124,9 +134,9 @@ export async function createEnvironment(ctx) {
     const v = skyUniforms[k].value;
     envUniforms[k] = { value: v && v.clone && !v.isTexture ? v.clone() : v };
   }
-  envUniforms.uClouds.value = 0;
+  if (!visual) envUniforms.uClouds.value = 0;
   envUniforms.uCamPos.value.set(0, 300, 0);
-  const envMat = new THREE.ShaderMaterial({ uniforms: envUniforms, vertexShader: skyMat.vertexShader, fragmentShader: skyMat.fragmentShader, side: THREE.BackSide, depthWrite: false, fog: false });
+  const envMat = new THREE.ShaderMaterial({ defines: skyMat.defines, uniforms: envUniforms, vertexShader: skyMat.vertexShader, fragmentShader: skyMat.fragmentShader, side: THREE.BackSide, depthWrite: false, fog: false });
   const envDome = new THREE.Mesh(new THREE.SphereGeometry(100, 64, 32), envMat);
   envScene.add(envDome);
   const envRT = pmrem.fromScene(envScene, 0, 1, 1000);
@@ -160,7 +170,7 @@ export async function createEnvironment(ctx) {
 
   // ---------------- cloud layer (geometry, visible from below and above) ----------------
   const clouds = createCloudLayer(THREE, { sunDir: sunDirection, sunE: sunRGB, amb: ambient });
-  clouds.mesh.visible = useClouds;
+  clouds.mesh.visible = useClouds && !visual;
   scene.add(clouds.mesh);
 
   // ---------------- Golden Gate fog bank ----------------
@@ -168,7 +178,7 @@ export async function createEnvironment(ctx) {
   // (src/maps/index.js) have none
   const bank = ctx.map && !ctx.map.fogBank ? null : createFogBank({ sunDir: sunDirection, sunE: sunRGB, amb: ambient, ground: null });   // ground map loads after start
   let bankGroundRequested = !bank;
-  if (bank) { bank.mesh.visible = useBank; scene.add(bank.mesh); }
+  if (bank) { bank.mesh.visible = useBank && !visual; scene.add(bank.mesh); }
 
   let time = 0, lutTimer = 0, lastLutH = 300, quality = null;
   const env = {

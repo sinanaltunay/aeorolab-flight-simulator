@@ -5,6 +5,7 @@
 //    imagery as WebP, a few uploads per frame
 //  - getHeight(x,z) samples exactly the triangles that are rendered near the camera (same data, same diagonal split)
 import * as THREE from 'three';
+import { makeCityGlow } from './city-glow.js';
 import { createTerrainShared, createTerrainMaterial, setTerrainWaterQuality, applyWaterDefine, terrainMaterialState } from './terrain-material.js';
 import { createHorizonRing } from './terrain-horizon.js';
 import { parseHeightFile, decodeTile, heightFileOf } from './terrain-heights.js';
@@ -143,6 +144,7 @@ export async function createTerrain(ctx) {
   function readQuality(q) {
     if (!q) return;
     const te = q.terrainError ?? 1;
+    qual.distantError = q.distantError || 0;
     qual.geo = te; qual.tex = te;
     qual.imgCap = IMG_DEEPEST + Math.min(0, q.imageryMaxLevel ?? 0);
     qual.maxTex = q.maxImageryTiles ?? (q.imageryMaxLevel <= -2 ? 200 : q.imageryMaxLevel === -1 ? 320 : 520);   // robustness: per-preset/device GPU budget
@@ -220,6 +222,7 @@ export async function createTerrain(ctx) {
     const b = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
     shared.uSunVisOn.value = b.angleTo(ctx.sunDirection) < 0.035 && q.get('terrainShadows') !== '0' ? 1 : 0;
   }
+  if (ctx.nightAmount) ctx.cityGlow = makeCityGlow(shared, ctx.nightAmount, ctx.map);
   if (q.has('landSpec')) shared.uLandSpec.value = +q.get('landSpec');
   if (q.has('landGain')) { const g = +q.get('landGain'); shared.uLand.value.set(g, g, g, shared.uLand.value.w); }
   if (q.has('landSat')) shared.uLand.value.w = +q.get('landSat');
@@ -556,7 +559,7 @@ export async function createTerrain(ctx) {
     if (n.children) {
       const sseG = n.err * K / d;
       const sseT = n.childImg ? (n.size / 512) * K / d : 0;
-      const relax = omni ? (isReady ? 4 : 3) : 1;   // pre-start omni selection: coarse view around the focus
+      const relax = omni ? (isReady ? 4 : 3) : 1 + (qual.distantError || 0) * Math.min(1, Math.max(0, (d - 1400) / 7000));   // pre-start omni selection: coarse view around the focus
       refine = sseG > GEO_PX * qual.geo * relax * (n.L >= 9 ? 2 : 1) || sseT > TEX_PX * qual.tex * relax;
       if (refine && !omni && d > 1200 && !inFrustum(n)) refine = false;
     }
@@ -875,6 +878,7 @@ export async function createTerrain(ctx) {
     },
     get quality() { return { ...qual }; },
     dispose() {
+      ctx.cityGlow?.dispose();
       disposed = true;
       for (const n of nodes.values()) if (n.state === READY) unloadNode(n);
     },

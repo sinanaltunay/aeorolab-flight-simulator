@@ -264,11 +264,14 @@ export function applyWaterDefine(m) {
   if (m.defines.SF_WATER !== terrainMaterialState.water) { m.defines.SF_WATER = terrainMaterialState.water; m.needsUpdate = true; }
 }
 
+import { CITY_GLOW } from './city-glow.js';
+
 export function createTerrainMaterial(shared, tile) {
   const ocean = terrainMaterialState.ocean;
   const m = new THREE.MeshStandardMaterial({ roughness: 0.93, metalness: 0.0, color: 0xffffff });
   m.name = 'sf-terrain';
   m.defines = { SF_WATER: terrainMaterialState.water };
+  if (shared.uNight) m.defines.AL_CITY = 1;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, shared, tile);
     sh.vertexShader = sh.vertexShader
@@ -282,6 +285,8 @@ export function createTerrainMaterial(shared, tile) {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + FRAG_NORMAL)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n' + FRAG_SPEC)
       .replace('#include <lights_fragment_begin>', LIGHTS_BEGIN_SUNVIS);
+    if (shared.uNight) sh.fragmentShader = 'uniform sampler2D uDistricts, uLamps, uField; uniform float uNight, uMapped;\n' +
+      sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + CITY_GLOW);
   };
   m.customProgramCacheKey = ocean ? () => 'sf-terrain-5o' : () => 'sf-terrain-5';   // defines (SF_WATER) are part of three's program key
   m.userData.sfId = _id++;

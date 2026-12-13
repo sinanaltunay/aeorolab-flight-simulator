@@ -21,6 +21,7 @@ import { AIRPORTS, AIRPORT_ORDER, TIPS, TOUCH_TIPS } from '../ui/data.js';
 import { TOWERS } from '../ui/camera.js';
 import { setNavData } from '../avionics/nav.js';
 import { loadSettings } from '../core/settings.js';
+import { lowLightQuality, finishAirframe } from '../core/low-light.js';
 import { QUALITY, isQuality, resolveQuality, lowerQuality, setQualityCap } from '../core/quality.js';
 import { queryNumber } from '../core/url-params.js';   // every numeric ?switch is read clamped (a link can carry any text)
 import { detectDevice } from '../core/gpu-device.js';
@@ -182,6 +183,7 @@ function loadLandingCard() {
   }).catch((e) => { console.warn('[landing]', e); return null; });
   return landingP;
 }
+let activeSky = null;
 async function start() {
   await loadAssetVersions();   // CONTRACTS-SF.md §9: version map before any asset request (menu thumbnails too)
   let { runways, spawns, map } = await loadMap(mapId, loader);
@@ -195,6 +197,10 @@ async function start() {
   else if (direct) choice = { aircraftId: direct.id, spawnId: spawns.some((s) => s.id === params.get('spawn')) ? params.get('spawn') : (map.defaultSpawns && map.defaultSpawns[direct.id]) || direct.defaultSpawn };
   else choice = await createMenu(uiRoot, { aircraft: AIRCRAFT, spawns, maps: { id: mapId, list: Object.values(MAPS), load: (id) => loadMap(id, loader) } });
   if (choice.map && choice.map !== mapId) ({ runways, spawns, map } = await loadMap(mapId = choice.map, loader));   // the menu's map choice
+  // The menu can change the atmosphere after the renderer is created.
+  activeSky = new URLSearchParams(location.search).get('atmosphere');
+  const budget = lowLightQuality(quality, activeSky);
+  if (budget !== quality) setQualityLive(budget);
   shared.runways = runways;
   useMap(mapId);
   setTelemetryMap(mapId);
@@ -300,6 +306,7 @@ async function prepareAircraft(id, { lodOk }) {
     prepared = { def, rig: def.createRig(gltf ? gltf.scene : null), standIn: null };
   }
   const { rig } = prepared;
+  if (id === 'a320neo' && !prepared.standIn) finishAirframe(rig.object, activeSky);
   setupShadows(rig.object);
   if (state.rig) scene.remove(state.rig.object);
   scene.add(rig.object);
@@ -430,6 +437,7 @@ function upgradeAircraft() {
     up.tLoaded = performance.now();
     if (state.upgrade !== up) return;
     const rig = def.createRig(gltf.scene);
+    if (state.aircraftId === 'a320neo') finishAirframe(rig.object, activeSky);
     setupShadows(rig.object);
     rig.object.visible = false;   // hidden: its lights do not count yet (the stand-in's do), nothing is drawn
     rig.object.position.copy(from.object.position); rig.object.quaternion.copy(from.object.quaternion);
@@ -699,7 +707,7 @@ Object.assign(state, { camera, cameraRig, renderer, scene, hud, audio });   // t
 gpu = createGpuGuard({
   renderer, state, getQuality: () => quality,
   onHalt: () => { state.halted = true; audio.setPaused(true); },
-  onStepDown: (id) => { setQualityLive(resolveQuality(id), `Grafik belleği sınırda: kalite ${QUALITY[id].label} yapıldı`); return true; },
+  onStepDown: (id) => { setQualityLive(flightQuality(id), `Grafik belleği sınırda: kalite ${QUALITY[id].label} yapıldı`); return true; },
   onInAppFailure: (retry) => showInAppFailure(retry),   // mobile hook: X / Instagram webview → "Safari'de aç" instead of a reload
 });
 state.gpu = gpu;
@@ -929,6 +937,9 @@ function guardCamera() {
 }
 
 // Quality change (settings or the GPU budget monitor), applied live.
+function flightQuality(id) {
+  return lowLightQuality(resolveQuality(id), activeSky);
+}
 function setQualityLive(q, message) {
   if (!q || q === quality) return;
   const shadowsChanged = q.shadows !== quality.shadows;
@@ -950,7 +961,7 @@ let appliedQualityId = settings.quality;
 function applySettings(next) {
   settings = next;
   // only a changed choice moves the quality (a budget step-down stays until the player picks a preset)
-  if (settings.quality !== appliedQualityId && isQuality(settings.quality)) { appliedQualityId = settings.quality; setQualityLive(resolveQuality(settings.quality)); }
+  if (settings.quality !== appliedQualityId && isQuality(settings.quality)) { appliedQualityId = settings.quality; setQualityLive(flightQuality(settings.quality)); }
   if (audio.setVolumes) audio.setVolumes(settings.volumes);
   if (!params.has('fps')) pacer.setSetting(settings.fps);   // frame rate: Otomatik / 30 / 60 / Sınırsız
   state.settings = settings; state.quality = quality;

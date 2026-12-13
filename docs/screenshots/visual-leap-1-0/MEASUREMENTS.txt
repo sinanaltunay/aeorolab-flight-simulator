@@ -1,0 +1,38 @@
+AeroLab Visual Leap 1.0    /    How to read captures.csv
+
+Each row comes from a real Chromium WebGL2 frame sequence on a shared Linux
+worker with SwiftShader. The QA runner holds flight motion while streaming
+and rendering continue. It captures the canvas directly, without the DOM HUD.
+Each pair uses the same A320neo spawn, camera position, rotation, field of
+view and 1152 x 648 drawing buffer at Low. The gallery rejects mismatched
+poses or browser errors. The orbit close-up crops part of the tail.
+
+The two new Bay and Short Final starts use the in-app original renderer for
+the comparison. The other reference renders use the prior integration build.
+The Istanbul comparison uses its earlier sunset preset. The Golden Gate
+view starts without the legacy fog bank in the new preset, revealing the coast.
+
+Reported draw calls and triangles are medians of renderer.info.render at the
+end of the main scene draw. Estimated WebGL memory is the diagnostic overlay
+reading near capture. It counts tracked resources and is not total device use.
+The frame interval is elapsed time between scene callbacks, including CPU,
+GPU stalls and scheduling. It is not a GPU timer. Multiple checks shared the
+worker. Treat the figures as descriptive only. For the Bay, compare the five
+samples per setting with the same test parameters. Avoid ranking the presets
+by timing or extrapolating to either laptop.
+
+The longer original skyline and Istanbul captures used 20 samples. Quick
+passes used five after five warmups, with startup precompilation disabled.
+The final night city pass also warmed up at smaller viewport dimensions.
+Both downtown captures have 17 visible building tiles. Other visible tile
+counts and in-progress streaming can differ between the paired frames.
+The JSON contains exact queries, camera poses, frame samples and cancellations.
+ERR_ABORTED includes requests for low-detail aircraft and airport resources.
+Some downloads ended before the page closed. There is no verified single
+cause. A cancellation is reported separately from a failed HTTP status.
+
+The 1150 m check image is a separate 704 x 396 visual probe. It uses a
+programmatic reset, with the gear up because the simulator's automatic
+approach detection starts at 1500 m. The normal 3400 m flight starts with
+gear down. No automatic or human touchdown is claimed. Nonzero movement in
+the CSV records the short free-flight check after taking the paused picture.

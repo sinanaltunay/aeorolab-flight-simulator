@@ -65,7 +65,7 @@ for (const f of ['favicon.ico', 'favicon.svg', 'favicon-180.png', 'apple-touch-i
 // no per-agent dev/test pages
 addTree('src', (rel) => !/\.m?js$/.test(rel) && !/\/(preview|view|cockpit_check)\.html$/.test(rel) && !rel.includes(`${path.sep}tools${path.sep}`));
 // shared data of every map (runways, landmarks, region, …)
-for (const m of MAPS) addTree(`data/${m}`, (rel) => rel.endsWith('.json'));
+for (const m of MAPS) addTree(`data/${m}`, (rel) => rel.endsWith('.json') || rel.endsWith('.lights'));
 // three.js is bundled too; the Draco / Basis decoders stay files (loaded at runtime from src/core/assets.js LIBS)
 addFile('node_modules/three/LICENSE');
 addTree('node_modules/three/examples/jsm/libs/draco');
